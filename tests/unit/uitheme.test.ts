@@ -340,6 +340,38 @@ describe("قرارداد فونت — یک پشته برای همه‌ی زبا�
   });
 });
 
+/* ---------- selection semantics — primary-ink, not amber (v0.25.2 phase 1) ----------
+   The Astryx migration unified selection semantics: the migrated drawer
+   controls resolve --color-accent → --primary through the token bridge, so
+   the unmigrated selection states (filter chips, segmented control, color
+   dots, the checked switch tracks) MUST declare --primary too — never the
+   amber --accent (amber stays the small-highlight/identity ink: brand tile,
+   the ink-line lead marker, non-selection hovers). The six marker colors are
+   CONTENT (the highlight hues) and are not bridged. */
+describe("قرارداد انتخاب — جوهرِ اصلی، نه آمبر (v0.25.2)", () => {
+  const SELECTION_RULES = [".cchip.active", ".tchip.active", ".seg-item.active", ".cdot.active"];
+
+  test("dashboard: every selection state declares --primary", () => {
+    const css = readFile(ext("dashboard", "dashboard.css"));
+    for (const rule of SELECTION_RULES) {
+      const at = css.indexOf(rule);
+      expect(at).toBeGreaterThan(-1);
+      const body = css.slice(css.indexOf("{", at), css.indexOf("}", at));
+      expect(body).toContain("var(--primary)");
+      expect(body).not.toContain("var(--accent");
+    }
+    /* the checked switch track is ink, and its knob inverts */
+    expect(css).toMatch(/\.switch input:checked ~ \.track \{ background: var\(--primary\); \}/);
+    expect(css).toContain(".switch input:checked ~ .track .knob { background: var(--primary-foreground); }");
+  });
+
+  test("popup: the site toggle's checked track is ink (the same semantics)", () => {
+    const css = readFile(ext("popup", "popup.css"));
+    expect(css).toMatch(/\.switch\[aria-checked="true"\] \{ background: var\(--primary\); \}/);
+    expect(css).toContain(".switch[aria-checked=\"true\"] .knob { background: var(--primary-foreground); }");
+  });
+});
+
 describe("قرارداد کنتراست پالت روشن — کف‌های تفکیک عناصر (v1.2.2)", () => {
   /* floors chosen per the adjacency separation threshold (~10%) and WCAG AA
      text; the previous (v1.2.1) values all fail — reverting to them turns the test red. */

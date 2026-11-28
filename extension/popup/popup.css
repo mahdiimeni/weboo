@@ -264,8 +264,10 @@ html[dir="ltr"] .toggle-txt .small { text-align: left; }
   background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
   transition: inset-inline-start var(--motion) var(--motion-ease);
 }
-.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"] { background: var(--primary); }
 .switch[aria-checked="true"] .knob { inset-inline-start: calc(100% - 21px); }
+/* the knob inverts on the ink track (the same selection semantics as the dashboard) */
+.switch[aria-checked="true"] .knob { background: var(--primary-foreground); }
 .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .toggle-msg { margin: 6px 0 0; font-size: 12px; font-weight: 500; color: var(--ok-text); }
 

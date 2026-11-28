@@ -338,11 +338,11 @@ body {
   transition: border-color var(--motion), background var(--motion);
 }
 .cchip .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.cchip:hover { border-color: var(--accent); }
+.cchip:hover { border-color: var(--primary); }
 .cchip.active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-h);
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+  color: var(--primary);
 }
 
 /* Tag filter row (v1.2.15) — same visual language as the color chips:
@@ -362,11 +362,11 @@ body {
   cursor: pointer;
   transition: border-color var(--motion), background var(--motion), color var(--motion) var(--motion-ease);
 }
-.tchip:hover { border-color: var(--accent); }
+.tchip:hover { border-color: var(--primary); }
 .tchip.active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-h);
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+  color: var(--primary);
 }
 .tchip-n {
   font-size: 11px; font-weight: 500;
@@ -376,7 +376,7 @@ body {
   padding: 0 6px;
   line-height: 1.7;
 }
-.tchip.active .tchip-n { background: var(--card); color: var(--accent-h); }
+.tchip.active .tchip-n { background: var(--card); color: var(--primary); }
 
 /* Switch (checkbox) */
 .switch-box {
@@ -402,8 +402,10 @@ body {
   transition: inset-inline-start var(--motion) var(--motion-ease);
   pointer-events: none;
 }
-.switch input:checked ~ .track { background: var(--accent); }
+.switch input:checked ~ .track { background: var(--primary); }
 .switch input:checked ~ .track .knob { inset-inline-start: calc(100% - 21px); }
+/* the knob inverts on the ink track (light: paper knob on ink; dark: ink knob on paper) */
+.switch input:checked ~ .track .knob { background: var(--primary-foreground); }
 .switch input:focus-visible ~ .track { outline: 2px solid var(--accent); outline-offset: 2px; }
 .switch-lbl { font-size: 13px; font-weight: 500; }
 
@@ -422,7 +424,7 @@ body {
 }
 .seg-item input { position: absolute; opacity: 0; pointer-events: none; }
 .seg-item:hover { color: var(--text); }
-.seg-item.active { background: var(--accent-soft); color: var(--accent-h); }
+.seg-item.active { background: color-mix(in srgb, var(--primary) 8%, var(--card)); color: var(--primary); }
 .seg-item:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* the drawer's language dropdown (v0.20.0) — the same palette on the
    40px control height */
@@ -918,8 +920,8 @@ body {
 .cdot:hover { border-color: var(--line); transform: translateY(-1px); }
 .cdot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cdot.active {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
 }
 .cdot { position: relative; }
 .cdot.active::after {
