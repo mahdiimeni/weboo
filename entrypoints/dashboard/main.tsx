@@ -19,6 +19,10 @@
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
 import "@astryxdesign/theme-neutral/theme.css";
+/* the token bridge — UNLAYERED, so it overrides the layered theme defaults
+   and points Astryx tokens at Weboo's authoritative palettes/shape (see
+   docs/ui/astryx-bridge.md) */
+import "../../src/dashboard/astryx-bridge.css";
 import { createRoot } from "react-dom/client";
 import { StatsRegion, HostsRegion, BulkRegion, ThemeRegion, DotsRegion, SwitchesRegion, LanguageRegion, EmptyRegion, ToolbarRegion, ListRegion, PreviewModalRegion, RestoreModalRegion, BookletModalRegion, BackupModalRegion, TopbarActionsRegion, RestoreSectionRegion, DangerSectionRegion } from "../../src/dashboard/App";
 import { startData } from "../../src/dashboard/data";

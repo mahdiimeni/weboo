@@ -100,8 +100,13 @@ the rules above, **Weboo's rules win**:
   chrome only. The Persian register and orthography rules apply to every
   Astryx component label.
 - **Color:** Weboo's palette vars are the only color source (the frozen
-  palettes + Graphite mapping above). Astryx components read the token bridge
-  (`docs/ui/astryx-bridge.md`) — never the neutral defaults and never raw hex.
+  palettes + Graphite mapping above). Astryx components read the **token
+  bridge** — [`docs/ui/astryx-bridge.md`](docs/ui/astryx-bridge.md),
+  implemented in `src/dashboard/astryx-bridge.css` (unlayered, imported after
+  theme.css) — never the neutral defaults and never raw hex. The bridge maps
+  Astryx's accent family to Weboo's `--primary` (NOT the amber) and the
+  status families to Weboo's frozen status tokens; read the doc before
+  styling any Astryx component.
 - **Markup:** the page shells stay byte-stable (region hosts, ids, `data-i18n*`
   attributes — pinned by packaging/i18n tests). Astryx components render
   INSIDE the region hosts; they never replace the shells.

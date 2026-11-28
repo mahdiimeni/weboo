@@ -1,0 +1,90 @@
+/* Weboo ⇄ Astryx token bridge (v0.25.2 — the Astryx foundation, step 6)
+   ---------------------------------------------------------------------
+   Maps Astryx's THEME tokens onto Weboo's own palette/shape vars, so an
+   Astryx component renders in Weboo's language without Weboo's frozen
+   palettes being touched.
+
+   HOW IT WORKS: @astryxdesign/theme-neutral/theme.css defines its tokens
+   inside `@layer astryx-theme` (as light-dark() pairs driven by the page's
+   color-scheme — Weboo already drives that). This file is UNLAYERED, and
+   unlayered declarations always override layered ones, so the var
+   RE-DEFINITIONS below win over the theme's defaults while the cascade
+   layering of every Astryx component stays intact.
+
+   WHAT IS AUTHORITATIVE: Weboo's palettes (dashboard.css/popup.css — the
+   dark values exact-frozen by tests/unit/uitheme.test.ts), the Graphite
+   shape/depth/motion layer (globals.css) and the Vazirmatn stacks. The
+   mapping here only POINTS Astryx tokens at those vars.
+
+   SEMANTICS (deliberate, per AGENTS.md): Astryx's `--color-accent` family
+   means "the primary-action ink" (its neutral theme ships near-black/
+   near-white) — so it bridges to Weboo's `--primary`, NOT Weboo's amber
+   `--accent` (amber stays reserved for small highlights). The amber reaches
+   Astryx components only through the status family if a surface ever asks.
+
+   Theme switching: because the bridge re-exports Weboo's theme-scoped vars,
+   an Astryx component follows light/dark + the user's language automatically.
+
+   Precedence and the full rules: AGENTS.md («Astryx integration — precedence
+   and constraints»). */
+:root {
+  /* ---- surfaces ---- */
+  --color-background-body: var(--bg);
+  --color-background-card: var(--card);
+  --color-background-surface: var(--card);
+  --color-background-popover: var(--card);
+  --color-background-muted: var(--hover);
+
+  /* ---- text (3 roles ↔ Weboo's two ink roles + muted) ---- */
+  --color-text-primary: var(--text);
+  --color-text-secondary: var(--muted);
+  --color-text-disabled: var(--muted);
+
+  /* ---- the accent family = Weboo's PRIMARY ink (see the semantics note) ---- */
+  --color-accent: var(--primary);
+  --color-accent-muted: var(--hover);
+  --color-text-accent: var(--primary);
+  --color-icon-accent: var(--primary);
+  --color-on-accent: var(--primary-foreground);
+
+  /* ---- borders ---- */
+  --color-border: var(--line);
+
+  /* ---- semantic statuses ↔ Weboo's frozen status families ---- */
+  --color-error: var(--danger);
+  --color-error-muted: var(--danger-bg);
+  --color-text-error: var(--danger-h);
+  --color-border-error: var(--danger-line);
+  --color-success: var(--ok-text);
+  --color-success-muted: var(--ok-bg);
+  --color-text-success: var(--ok-text);
+  --color-border-success: var(--ok-line);
+  --color-info: var(--info-h);
+  --color-info-muted: var(--info-soft);
+  --color-text-info: var(--info-h);
+  --color-border-info: var(--info-line);
+  /* warning: Weboo has no dedicated warning family — amber IS the small-
+     highlight accent, so the warning status bridges to it deliberately */
+  --color-warning: var(--accent);
+  --color-text-warning: var(--accent-h);
+  --color-warning-muted: var(--accent-soft);
+
+  /* ---- overlays ---- */
+  --color-overlay: rgba(28, 25, 18, 0.5);
+  --color-overlay-hover: rgba(28, 25, 18, 0.08);
+  --color-overlay-pressed: rgba(28, 25, 18, 0.14);
+
+  /* ---- shape: Astryx radii map onto Weboo's family (controls 10, cards 16,
+         the Graphite --r-* layer stays authoritative) ---- */
+  --radius-element: 10px;
+  --radius-inner: 6px;
+  --radius-container: var(--r-surface);
+  --radius-page: var(--r-surface);
+
+  /* ---- type: the components speak Vazirmatn like everything else ---- */
+  --font-family-body: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
+  --font-family-heading: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
+
+  /* ---- spacing: Astryx's own 4px-based scale is kept (the two grids agree;
+         re-mapping it to --sp-* would fight Astryx's internal arithmetic) ---- */
+}
