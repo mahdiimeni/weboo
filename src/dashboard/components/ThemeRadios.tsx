@@ -8,10 +8,10 @@
  * v0.25.2 Astryx drawer migration — the hand-rolled .tcard mini-cards
  * become an Astryx RadioList (real radios, name="hlx-theme" preserved):
  * each row carries the SAME mini canvas (.tcard-prev with the per-theme
- * variant) as startContent, the registry label, and the theme hint as a
- * VISIBLE description (was a hover-only title attribute — an a11y upgrade:
- * hints are now reachable on keyboard/touch). Horizontal orientation keeps
- * the one-row family. The radio contract survives (value/onChange reports
+ * variant) as startContent and the registry label. The theme hint rides the
+ * row's aria-label (label + hint announced together) — matching the old
+ * hover-only title attribute, which was never visible text. Horizontal
+ * orientation keeps the one-row family. The radio contract survives (value/onChange reports
  * the key); the visual theme side-effect (applyThemeAction) stays with the
  * caller — this component only reports selection.
  */
@@ -45,8 +45,8 @@ export function ThemeRadios({ theme, onSelect }: { theme: ThemeKey; onSelect: (k
         <RadioListItem
           key={k}
           value={k}
-          label={<span className="tcard-txt"><strong>{t(("theme." + k) as TranslationKey)}</strong></span>}
-          description={t(THEME_HINTS[k])}
+          label={t(("theme." + k) as TranslationKey)}
+          aria-label={t(("theme." + k) as TranslationKey) + " — " + t(THEME_HINTS[k])}
           startContent={
             <span className={"tcard-prev tcard-prev-" + k} aria-hidden="true">
               <span className="tp-bar" />

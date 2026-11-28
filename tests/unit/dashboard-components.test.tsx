@@ -328,10 +328,16 @@ describe("ThemeRadios + ColorDots + BehaviorSwitches (Phase 8 slice 7)", () => {
       expect(input.getAttribute("value")).toBe(key);
       expect((input as HTMLInputElement).checked).toBe(key === "auto");
     });
-    /* registry labels + the hints (now VISIBLE descriptions) all render in the section */
+    /* registry labels render; the hints ride each row's aria-label
+       (label — hint announced together, the old hover-only title's parity) */
     (THEME_KEYS as string[]).forEach((key) => {
       expect(sec.textContent).toContain((THEMES as Record<string, { label: string }>)[key].label);
-      expect(sec.textContent).toContain(t(THEME_HINTS[key]));
+      /* each row's aria-label = label — hint, announced together (EXACT match:
+         the light label «روشن» is a substring of the auto label, so contains-
+         matching would cross rows) */
+      const expected = t(("theme." + key) as TranslationKey) + " — " + t(THEME_HINTS[key]);
+      const row = [...sec.querySelectorAll('[aria-label]')].find((el) => el.getAttribute("aria-label") === expected);
+      expect(row).toBeDefined();
     });
     root.unmount();
   });
