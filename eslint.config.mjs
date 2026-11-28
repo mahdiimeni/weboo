@@ -18,6 +18,8 @@ export default tseslint.config(
       "tool-results/**",
       // build output (release zips)
       "dist/**",
+      // vendored VibeFarsi reference code (unimported; see vendor/vibefarsi/README.md)
+      "vendor/**",
       // Next.js build cache of the test fixture (any depth)
       "**/.next/**",
       // Next.js test-fixture app (tests/e2e/fixtures) — framework app code with

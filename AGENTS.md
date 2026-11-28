@@ -56,8 +56,9 @@ every file you touch, without being reminded.
 - Errors appear as Persian toasts near the action, specific, never generic.
 
 ### Components and colors
-- VibeFarsi components are VENDORED at `components/ui/` (button, calendar,
-  price — with `lib/utils.ts`/`lib/jalali.ts`; typed by the root tsconfig).
+- VibeFarsi components are VENDORED at `vendor/vibefarsi/` (button, calendar,
+  price — with `lib/utils.ts`/`lib/jalali.ts`; unimported reference code,
+  typecheck- and eslint-excluded — see `vendor/vibefarsi/README.md`).
   DECISION (2026-10-25): they stay as typed REFERENCE material — no product
   use case for them yet, nothing imports them. When a feature needs one,
   ADOPT it into the page and port its classes to Weboo's token system (no

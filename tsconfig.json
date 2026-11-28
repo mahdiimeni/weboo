@@ -34,7 +34,6 @@
     "entrypoints/**/*.tsx",
     "src/**/*.ts",
     "src/**/*.tsx",
-    "components/**/*.tsx",
     "lib/**/*.ts"
   ],
   "exclude": [
@@ -42,9 +41,10 @@
     "extension",
     "skills",
     /* vendored VibeFarsi reference components (AGENTS.md decision: typed
-       REFERENCE material, nothing imports them) — excluded from typecheck
-       since the R9 hygiene pass; they cost type surface for zero product use.
-       Adopt-into-a-page remains the documented path when one is needed. */
-    "components"
+       REFERENCE material, nothing imports them) — moved to vendor/vibefarsi
+       in the Astryx foundation cleanup with an explanatory README; excluded
+       from typecheck and eslint. Adopt-into-a-page remains the documented
+       path when one is needed. */
+    "vendor"
   ]
 }
