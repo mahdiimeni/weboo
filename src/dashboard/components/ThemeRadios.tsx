@@ -1,19 +1,21 @@
 /**
  * Phase 8 Task 4 slice 7 — the «ظاهر» theme picker as a React component.
  *
- * Replaces the view's buildThemeRadios() writes into #theme-radios. Registry
- * driven (THEME_KEYS/THEMES from constants.js — a new theme = a registry
- * entry); the hints stay the single source in dashboard-view.js until Task 5.
+ * Replaces the controller's buildThemeRadios() writes into #theme-radios.
+ * Registry driven (THEME_KEYS/THEMES from constants.js — a new theme = a
+ * registry entry).
  *
- * v0.23.0 «grouped & quieter»: the vertical .radio list became a ONE-ROW
- * family of preview mini-cards — label.tcard > hidden radio input + the
- * mini canvas (.tcard-prev, per-theme variant) + the label. The radio
- * contract survives (input[name=hlx-theme][value], checked mirrors the
- * setting, onChange reports); each card's hint rides the title attribute.
- *
- * The visual theme side-effect (ui.applyThemeNow, the classic theme-boot
- * contract) stays with the caller — this component only reports selection.
+ * v0.25.2 Astryx drawer migration — the hand-rolled .tcard mini-cards
+ * become an Astryx RadioList (real radios, name="hlx-theme" preserved):
+ * each row carries the SAME mini canvas (.tcard-prev with the per-theme
+ * variant) as startContent, the registry label, and the theme hint as a
+ * VISIBLE description (was a hover-only title attribute — an a11y upgrade:
+ * hints are now reachable on keyboard/touch). Horizontal orientation keeps
+ * the one-row family. The radio contract survives (value/onChange reports
+ * the key); the visual theme side-effect (applyThemeAction) stays with the
+ * caller — this component only reports selection.
  */
+import { RadioList, RadioListItem } from "@astryxdesign/core";
 import type { ThemeKey } from "../../types/settings";
 import { THEME_KEYS } from "../../../extension/shared/constants.js";
 import { t } from "../../../extension/shared/i18n.js";
@@ -32,30 +34,28 @@ export function ThemeRadios({ theme, onSelect }: { theme: ThemeKey; onSelect: (k
   const KEYS = THEME_KEYS as ThemeKey[];
   const cur = KEYS.indexOf(theme) !== -1 ? theme : "auto";
   return (
-    <div className="theme-cards">
+    <RadioList
+      label={t("dash.themeGroupAria")}
+      isLabelHidden
+      value={cur}
+      onChange={(v) => { if (v !== cur) onSelect(v as ThemeKey); }}
+      orientation="horizontal"
+    >
       {KEYS.map((k) => (
-        <label
-          className={"tcard" + (k === cur ? " active" : "")}
+        <RadioListItem
           key={k}
-          title={THEME_HINTS[k] ? t(THEME_HINTS[k]) : ""}
-        >
-          <input
-            type="radio"
-            name="hlx-theme"
-            value={k}
-            checked={k === cur}
-            onChange={() => { if (k !== cur) onSelect(k); }}
-          />
-          <span className={"tcard-prev tcard-prev-" + k} aria-hidden="true">
-            <span className="tp-bar" />
-            <span className="tp-line" />
-            <span className="tp-dot" />
-          </span>
-          <span className="tcard-txt">
-            <strong>{t(("theme." + k) as TranslationKey)}</strong>
-          </span>
-        </label>
+          value={k}
+          label={<span className="tcard-txt"><strong>{t(("theme." + k) as TranslationKey)}</strong></span>}
+          description={t(THEME_HINTS[k])}
+          startContent={
+            <span className={"tcard-prev tcard-prev-" + k} aria-hidden="true">
+              <span className="tp-bar" />
+              <span className="tp-line" />
+              <span className="tp-dot" />
+            </span>
+          }
+        />
       ))}
-    </div>
+    </RadioList>
   );
 }

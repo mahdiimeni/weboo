@@ -308,21 +308,30 @@ describe("ThemeRadios + ColorDots + BehaviorSwitches (Phase 8 slice 7)", () => {
     return sec;
   }
 
-  test("ThemeRadios: one preview mini-card per THEME_KEYS — labels from the registry, hints as titles (v0.23.0)", async () => {
+  test("ThemeRadios: one preview radio row per THEME_KEYS — labels from the registry, hints as visible descriptions (v0.25.2 Astryx)", async () => {
     const sec = setSec("theme");
     const { root } = mount(<ThemeRadios theme="auto" onSelect={() => {}} />, sec);
     await tick();
-    const radios = sec.querySelectorAll('input[type="radio"][name="hlx-theme"]');
+    /* v0.25.2 — Astryx generates the group's internal radio names; the tests
+       query the radios semantically inside the isolated section host */
+    const radios = sec.querySelectorAll('input[type="radio"]');
     expect(radios.length).toBe(3);
-    const cards = [...sec.querySelectorAll("label.tcard")];
-    expect(cards.length).toBe(3);
-    cards.forEach((lab, i) => {
+    const previews = [...sec.querySelectorAll(".tcard-prev")];
+    expect(previews.length).toBe(3); /* the mini canvases ride startContent, registry order */
+    previews.forEach((prev, i) => {
       const key = THEME_KEYS[i];
-      expect(lab.querySelector("input")?.getAttribute("value")).toBe(key);
-      expect(lab.querySelector("strong")?.textContent).toBe((THEMES as Record<string, { label: string }>)[key].label);
-      expect(lab.getAttribute("title")).toBe(t(THEME_HINTS[key]));
-      expect(lab.querySelector(".tcard-prev")).toBeTruthy();
-      expect((lab.querySelector("input") as HTMLInputElement).checked).toBe(key === "auto");
+      expect(prev.className).toContain("tcard-prev-" + key); /* the per-theme canvas variant */
+      expect(prev.querySelector(".tp-bar")).toBeTruthy(); /* the canvas art itself */
+    });
+    radios.forEach((input, i) => {
+      const key = THEME_KEYS[i];
+      expect(input.getAttribute("value")).toBe(key);
+      expect((input as HTMLInputElement).checked).toBe(key === "auto");
+    });
+    /* registry labels + the hints (now VISIBLE descriptions) all render in the section */
+    (THEME_KEYS as string[]).forEach((key) => {
+      expect(sec.textContent).toContain((THEMES as Record<string, { label: string }>)[key].label);
+      expect(sec.textContent).toContain(t(THEME_HINTS[key]));
     });
     root.unmount();
   });
