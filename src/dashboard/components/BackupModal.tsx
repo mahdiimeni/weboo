@@ -1,6 +1,15 @@
 /**
- * The selective backup modal (بک‌آپ انتخابی) — audit R8 (Modals.tsx split):
- * pure move, body unchanged.
+ * The selective backup modal (بک‌آپ انتخابی) — audit R8 (Modals.tsx split).
+ *
+ * v0.25.2 Astryx modal migration (contents only — ModalShell untouched):
+ * the three hand-rolled .sel-list checkbox groups become Astryx CheckboxLists
+ * (collection mode: value=string[] ↔ the immutable Set semantics — the
+ * onChange rebuilds the Set from the new values). The .sel-list class stays
+ * on the CheckboxList root (the scroll container's border/max-height css
+ * hooks survive), the section titles ride isLabelHidden group labels with
+ * the same i18n keys, and the rich row content (dir=auto titles, the host,
+ * the counts) moves into the item's label/endContent ReactNodes. The live
+ * count line (role=status) and the action buttons are untouched.
  *
  * Sites / articles / tags as three checkbox lists over the
  * dash.backupSelectionOptions rows. Union semantics (a record matching ANY
@@ -15,8 +24,9 @@ import { useEffect, useState } from "react";
 import type { BackupSelection } from "../../types/storage";
 import { format } from "../../../extension/shared/format.js";
 import { t, count } from "../../../extension/shared/i18n.js";
+import { CheckboxList, CheckboxListItem } from "@astryxdesign/core";
 import { ModalShell, type ModalRequest, type BackupSelectionOptions } from "./modal-shared";
-import { SelSection, SelEmpty, toggleInSet } from "./sel-shared";
+import { SelSection, SelEmpty } from "./sel-shared";
 
 export function BackupModal({ req, onClose, options, countOf, onExport }: {
   req: { open: boolean; payload: ModalRequest | null };
@@ -48,17 +58,21 @@ export function BackupModal({ req, onClose, options, countOf, onExport }: {
       <SelSection title={t("sel.sites")} hint={t("sel.sitesHint")}>
         {o.sites.length ? (
           <div className="sel-list" role="group" aria-label={t("sel.sitesAria")}>
+          <CheckboxList
+            label={t("sel.sitesAria")}
+            isLabelHidden
+            value={Array.from(hosts)}
+            onChange={(vals) => setHosts(new Set(vals))}
+          >
             {o.sites.map((s) => (
-              <label className="sel-item" key={s.host}>
-                <input
-                  type="checkbox"
-                  checked={hosts.has(s.host)}
-                  onChange={() => setHosts(toggleInSet(hosts, s.host))}
-                />
-                <span className="sel-label">{s.host}</span>
-                <span className="muted small">{count("common.nArticles", s.articles)}</span>
-              </label>
+              <CheckboxListItem
+                key={s.host}
+                value={s.host}
+                label={s.host}
+                endContent={<span className="muted small">{count("common.nArticles", s.articles)}</span>}
+              />
             ))}
+          </CheckboxList>
           </div>
         ) : (
           <SelEmpty text={t("sel.emptySites")} />
@@ -68,18 +82,26 @@ export function BackupModal({ req, onClose, options, countOf, onExport }: {
       <SelSection title={t("sel.articles")} hint={t("sel.articlesHint")}>
         {o.articles.length ? (
           <div className="sel-list" role="group" aria-label={t("sel.articlesAria")}>
+          <CheckboxList
+            label={t("sel.articlesAria")}
+            isLabelHidden
+            value={Array.from(articles)}
+            onChange={(vals) => setArticles(new Set(vals))}
+          >
             {o.articles.map((a) => (
-              <label className="sel-item" key={a.key}>
-                <input
-                  type="checkbox"
-                  checked={articles.has(a.key)}
-                  onChange={() => setArticles(toggleInSet(articles, a.key))}
-                />
-                <span className="sel-label" dir="auto">{format.excerpt(a.title, 60) || t("common.untitled")}</span>
-                <span className="muted small sel-side">{a.host}</span>
-                <span className="muted small">{count("common.nHighlights", a.count)}</span>
-              </label>
+              <CheckboxListItem
+                key={a.key}
+                value={a.key}
+                label={<span className="sel-label" dir="auto">{format.excerpt(a.title, 60) || t("common.untitled")}</span>}
+                endContent={
+                  <>
+                    <span className="muted small sel-side">{a.host}</span>
+                    <span className="muted small">{count("common.nHighlights", a.count)}</span>
+                  </>
+                }
+              />
             ))}
+          </CheckboxList>
           </div>
         ) : (
           <SelEmpty text={t("sel.emptyArticles")} />
@@ -89,17 +111,21 @@ export function BackupModal({ req, onClose, options, countOf, onExport }: {
       <SelSection title={t("sel.tags")} hint={t("sel.tagsHint")}>
         {o.tags.length ? (
           <div className="sel-list" role="group" aria-label={t("sel.tagsAria")}>
-            {o.tags.map((t) => (
-              <label className="sel-item" key={t.tag}>
-                <input
-                  type="checkbox"
-                  checked={tags.has(t.tag)}
-                  onChange={() => setTags(toggleInSet(tags, t.tag))}
-                />
-                <span className="sel-label" dir="auto">{t.tag}</span>
-                <span className="muted small">{count("common.nArticles", t.count)}</span>
-              </label>
+          <CheckboxList
+            label={t("sel.tagsAria")}
+            isLabelHidden
+            value={Array.from(tags)}
+            onChange={(vals) => setTags(new Set(vals))}
+          >
+            {o.tags.map((tag) => (
+              <CheckboxListItem
+                key={tag.tag}
+                value={tag.tag}
+                label={<span className="sel-label" dir="auto">{tag.tag}</span>}
+                endContent={<span className="muted small">{count("common.nArticles", tag.count)}</span>}
+              />
             ))}
+          </CheckboxList>
           </div>
         ) : (
           <SelEmpty text={t("sel.emptyTags")} />

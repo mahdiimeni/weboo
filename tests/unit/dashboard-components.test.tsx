@@ -651,11 +651,16 @@ describe("BackupModal (بک‌آپ انتخابی)", () => {
     expect(h.querySelector("#backup-title")?.textContent).toBe("بک‌آپ انتخابی");
     const groups = [...h.querySelectorAll(".sel-list")];
     expect(groups.length).toBe(3);
-    expect([...groups[0].querySelectorAll(".sel-item")].map((r) => r.textContent)).toEqual([
-      "a.com" + dash.faNum(2) + " مقاله",
-      "b.org" + dash.faNum(1) + " مقاله",
+    /* v0.25.2 Astryx: the items are CheckboxListItem rows (li) inside the
+       .sel-list wrapper — the li's textContent carries the label TWICE (the
+       checkbox's visually-hidden aria span + the visible label, the same
+       FieldLabel pattern as the Switch) + the endContent counts, in
+       registry order */
+    expect([...groups[0].querySelectorAll("li")].map((r) => r.textContent)).toEqual([
+      "a.coma.com" + dash.faNum(2) + " مقاله",
+      "b.orgb.org" + dash.faNum(1) + " مقاله",
     ]);
-    expect((groups[1].querySelector(".sel-item .sel-label") as HTMLElement).textContent).toBe("مقاله الف");
+    expect((groups[1].querySelector(".sel-label") as HTMLElement).textContent).toBe("مقاله الف");
     expect((h.querySelector("#backup-go") as HTMLButtonElement).disabled).toBe(true);
     expect(h.querySelector("#backup-status")?.textContent).toContain("حداقل یک مورد");
     root.unmount();
