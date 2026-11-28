@@ -160,7 +160,7 @@ const rec = (id, host, url, title, text, color, note, age, extra = {}) => ({
   prefix: '', suffix: '', color, note, createdAt: now - age * day, updatedAt: now - age * day + 3600e3, ...extra,
 });
 const seed = {
-  'hlx:settings': { defaultColor: 'yellow', showToolbar: true, showBadge: true, disabledHosts: [], theme: 'light', language: 'fa' },
+  'hlx:settings': { defaultColor: 'yellow', showToolbar: true, showBadge: true, disabledHosts: ['ads.example.com'], theme: 'light', language: 'fa' },
   'hlx:d:zoomit.ir': {
     z1: rec('z1', 'zoomit.ir', 'https://zoomit.ir/marginalia', 'حاشیه‌نویسی؛ هنرِ گفت‌وگو با متن', 'خواندنِ عمیق بدون گفت‌وگو با متن ممکن نیست. خوانندگانِ حرفه‌ای سال‌هاست که با کشیدن خط زیر جمله‌ها، کنارشان یادداشت نوشتن و علامت‌گذاریِ بخش‌های مهم، کتاب‌ها را به گفت‌وگویی ماندگار تبدیل می‌کنند.', 'yellow', 'ایده‌ی مرکزی مقاله — دقیقاً همان چیزی که وبو ساخته', 1, { start: 60, end: 210 }),
     z2: rec('z2', 'zoomit.ir', 'https://zoomit.ir/marginalia', 'حاشیه‌نویسی؛ هنرِ گفت‌وگو با متن', 'بوکمارک نشانی صفحه را نگه می‌دارد، نه آن جمله‌ای که ذهن ما را قفل کرد.', 'teal', '', 1, { start: 480, end: 555 }),

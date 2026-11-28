@@ -23,6 +23,7 @@ import { THEME_HINTS } from "../../src/dashboard/components/ThemeRadios";
 import { ThemeRadios } from "../../src/dashboard/components/ThemeRadios";
 import { ColorDots } from "../../src/dashboard/components/ColorDots";
 import { BehaviorSwitches } from "../../src/dashboard/components/BehaviorSwitches";
+import { AstryxIntlGate } from "../../src/dashboard/components/AstryxIntlGate";
 import { EmptyState } from "../../src/dashboard/components/EmptyState";
 import { PreviewModal } from "../../src/dashboard/components/PreviewModal";
 import { RestoreModal } from "../../src/dashboard/components/RestoreModal";
@@ -1083,6 +1084,49 @@ describe("GroupCard — library grid (v0.24.0)", () => {
     expect(host.querySelectorAll(".group .item").length).toBe(5);
     expect(host.querySelector(".group-items")?.hasAttribute("hidden")).toBe(true);
     expect(host.querySelector(".show-all")).toBeNull();
+    root.unmount();
+  });
+});
+
+/* ---------- Astryx drawer a11y/interaction parity (v0.25.2 foundation phase, step 5) ---------- */
+describe("Astryx drawer a11y parity (v0.25.2)", () => {
+  test("ThemeRadios: the three radios share ONE group name (arrow-key navigation) inside a radiogroup", async () => {
+    const sec = document.createElement("section");
+    sec.className = "set-sec";
+    document.body.appendChild(sec);
+    const { root } = mount(<ThemeRadios theme="light" onSelect={() => {}} />, sec);
+    await tick();
+    const radios = [...sec.querySelectorAll('input[type="radio"]')];
+    expect(radios.length).toBe(3);
+    const names = new Set(radios.map((r) => r.name));
+    expect(names.size).toBe(1); /* one group → arrow keys walk the three themes */
+    expect(names.values().next().value).not.toBe("");
+    /* the group container announces itself (aria-label carries the hidden
+       group label through the InternationalizationProvider context) */
+    const group = sec.querySelector('[role="radiogroup"]');
+    expect(group).not.toBeNull();
+    root.unmount();
+  });
+
+  test("DisabledHosts under the fa gate: the Token remove button announces Persian (the AstryxIntlGate override)", async () => {
+    setupDom();
+    setBundleLanguage("fa");
+    const sec = document.createElement("section");
+    sec.className = "set-sec";
+    document.body.appendChild(sec);
+    /* the gate IS the app's provider — Token inside it resolves the fa
+       override for '@astryx.token.remove' (astryx.tokenRemove) */
+    const { root } = mount(
+      <AstryxIntlGate>
+        <DisabledHosts hosts={["a.com"]} onRemove={() => {}} onAdd={async () => {}} />
+      </AstryxIntlGate>,
+      sec
+    );
+    await tick();
+    const removeBtn = sec.querySelector("#host-chips button") as HTMLButtonElement;
+    expect(removeBtn).not.toBeNull();
+    expect(removeBtn.getAttribute("aria-label")).toContain("حذف");
+    expect(removeBtn.getAttribute("aria-label")).toContain("a.com");
     root.unmount();
   });
 });
