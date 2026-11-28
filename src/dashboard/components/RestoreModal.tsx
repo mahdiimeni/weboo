@@ -1,14 +1,24 @@
 /**
  * The restore modal (the backup import) — audit R8 (Modals.tsx split): pure
- * move, body unchanged. Markup contract: h2#modal-title + .modal-summary
- * (the fillModalSummary rows) + the imp-mode radio list + imp-cancel/imp-go.
+ * move, body unchanged. Markup contract: h2#modal-title + the summary rows
+ * + the imp-mode radio list + imp-cancel/imp-go.
+ *
+ * v0.25.2 Astryx modal migration (contents only — ModalShell untouched):
+ * the summary rows are an Astryx MetadataList (semantic dt/dd, id preserved)
+ * and the imp-mode radios an Astryx RadioList (the replace option's danger
+ * copy rides the .warn class on OUR content inside the item — the radio's
+ * own selected ink comes from the bridge). The hidden group label reuses
+ * restore.title (zero new i18n keys). The action buttons stay Weboo .btn
+ * (the 40px control law). The flow (mode state, busy guard, go/close) is
+ * untouched.
  */
 import { useEffect, useState } from "react";
+import { MetadataList, MetadataListItem, RadioList, RadioListItem } from "@astryxdesign/core";
 import { format } from "../../../extension/shared/format.js";
 import { APP_NAME, VERSION } from "../../../extension/shared/constants.js";
 import { t } from "../../../extension/shared/i18n.js";
 import { dash } from "../../../extension/dashboard/dashboard-data.js";
-import { ModalShell, SumRow, type ModalRequest } from "./modal-shared";
+import { ModalShell, type ModalRequest } from "./modal-shared";
 
 export function RestoreModal({ req, onClose, onImport }: {
   req: { open: boolean; payload: ModalRequest | null };
@@ -39,29 +49,25 @@ export function RestoreModal({ req, onClose, onImport }: {
   return (
     <ModalShell id="modal" labelledBy="modal-title" open={req.open} onClose={onClose} overlayCloses={false}>
       <h2 id="modal-title">{t("restore.title")}</h2>
-      <div className="modal-summary" id="modal-summary">
-        <SumRow k={t("modal.name")} v={(b && b.name) || APP_NAME} />
-        <SumRow k={t("modal.highlights")} v={dash.num(count)} />
-        <SumRow k={t("modal.exportDate")} v={b && b.exportedAt ? format.fmtDateTime(b.exportedAt) : "—"} />
-        <SumRow k={t("common.version")} v={"v" + ((b && b.version) || VERSION)} />
-        {partial ? <SumRow k={t("modal.type")} v={t("modal.partialValue")} /> : null}
-      </div>
-      <div className="radio-list">
-        <label className="radio">
-          <input type="radio" name="imp-mode" value="merge" checked={mode === "merge"} onChange={() => setMode("merge")} />
-          <span className="radio-txt">
-            <strong>{t("modal.merge")}</strong>
-            <span className="muted small">{t("modal.mergeDesc")}</span>
-          </span>
-        </label>
-        <label className="radio radio-danger">
-          <input type="radio" name="imp-mode" value="replace" checked={mode === "replace"} onChange={() => setMode("replace")} />
-          <span className="radio-txt">
-            <strong>{t("modal.replace")}</strong>
-            <span className="warn small">{t("modal.replaceDesc")}</span>
-          </span>
-        </label>
-      </div>
+      <MetadataList id="modal-summary" className="modal-summary" orientation="vertical">
+        <MetadataListItem label={t("modal.name")}>{(b && b.name) || APP_NAME}</MetadataListItem>
+        <MetadataListItem label={t("modal.highlights")}>{dash.num(count)}</MetadataListItem>
+        <MetadataListItem label={t("modal.exportDate")}>{b && b.exportedAt ? format.fmtDateTime(b.exportedAt) : "—"}</MetadataListItem>
+        <MetadataListItem label={t("common.version")}>{"v" + ((b && b.version) || VERSION)}</MetadataListItem>
+        {partial ? <MetadataListItem label={t("modal.type")}>{t("modal.partialValue")}</MetadataListItem> : null}
+      </MetadataList>
+      <RadioList label={t("restore.title")} isLabelHidden value={mode} onChange={(v) => setMode(v)}>
+        <RadioListItem
+          value="merge"
+          label={<strong>{t("modal.merge")}</strong>}
+          description={<span className="muted small">{t("modal.mergeDesc")}</span>}
+        />
+        <RadioListItem
+          value="replace"
+          label={<strong className="warn">{t("modal.replace")}</strong>}
+          description={<span className="warn small">{t("modal.replaceDesc")}</span>}
+        />
+      </RadioList>
       <div className="modal-actions">
         <button type="button" className="btn btn-ghost" id="imp-cancel" onClick={onClose}>{t("common.cancel")}</button>
         <button type="button" className="btn btn-primary" id="imp-go" disabled={busy} onClick={() => { void go(); }}>{t("modal.start")}</button>

@@ -547,12 +547,13 @@ describe("Modals (Phase 8 slice 5)", () => {
     const { root, host: h } = mount(<RestoreModal req={{ open: true, payload: { kind: "restore", backup } }} onClose={() => {}} onImport={async () => {}} />, host);
     await tick();
     expect((h.querySelector("#modal") as HTMLElement).hidden).toBe(false);
-    const rows = [...h.querySelectorAll("#modal-summary .sum-row")].map((r) => r.textContent);
-    expect(rows.length).toBe(4);
-    expect(rows[0]).toContain("نام مجموعه");
-    expect(rows[1]).toContain(dash.faNum(3));
-    expect(h.querySelectorAll('input[name="imp-mode"]').length).toBe(2);
-    expect((h.querySelector('input[name="imp-mode"][value="merge"]') as HTMLInputElement).checked).toBe(true);
+    /* v0.25.2 Astryx: the summary is a MetadataList (semantic dt/dd) */
+    const labels = [...h.querySelectorAll("#modal-summary dt")].map((r) => r.textContent);
+    expect(labels.length).toBe(4);
+    expect(labels[0]).toContain("نام مجموعه");
+    expect(h.querySelectorAll("#modal-summary dd")[1]?.textContent).toContain(dash.faNum(3));
+    expect(h.querySelectorAll('input[type="radio"]').length).toBe(2);
+    expect((h.querySelector('input[value="merge"]') as HTMLInputElement).checked).toBe(true);
     expect(h.querySelector("#imp-cancel")?.textContent).toBe("انصراف");
     expect((h.querySelector("#imp-go") as HTMLButtonElement).disabled).toBe(false);
     root.unmount();
@@ -571,7 +572,7 @@ describe("Modals (Phase 8 slice 5)", () => {
       host
     );
     await tick();
-    (h.querySelector('input[name="imp-mode"][value="replace"]') as HTMLInputElement).click();
+    (h.querySelector('input[value="replace"]') as HTMLInputElement).click();
     await tick();
     (h.querySelector("#imp-go") as HTMLElement).click();
     await tick();
@@ -1098,7 +1099,7 @@ describe("Astryx drawer a11y parity (v0.25.2)", () => {
     await tick();
     const radios = [...sec.querySelectorAll('input[type="radio"]')];
     expect(radios.length).toBe(3);
-    const names = new Set(radios.map((r) => r.name));
+    const names = new Set(radios.map((r) => (r as HTMLInputElement).name));
     expect(names.size).toBe(1); /* one group → arrow keys walk the three themes */
     expect(names.values().next().value).not.toBe("");
     /* the group container announces itself (aria-label carries the hidden

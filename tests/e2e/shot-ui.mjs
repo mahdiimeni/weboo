@@ -230,6 +230,35 @@ await sleep(400);
 await evalIn(D, 'document.getElementById("drawer-close").click(), true', false);
 await sleep(500);
 
+/* restore modal — inject a real backup File through the drawer's hidden
+   #file-input (DataTransfer), so acceptBackupFile stages it and the modal
+   opens over the dashboard. The backup JSON is built in Node and injected
+   as a literal (the Persian strings + timestamp never touch the template). */
+const RESTORE_BACKUP = JSON.stringify({
+  app: "weboo", name: "ضمیمهٔ آزمایشی", format: 1, version: "0.25.2",
+  exportedAt: Date.now(), settings: {},
+  highlights: { h1: { id: "h1", host: "zoomit.ir", url: "https://zoomit.ir/a", urlNorm: "https://zoomit.ir/a", title: "مقالهٔ نمونه", text: "متن نمونهٔ هایلایت", createdAt: 1, updatedAt: 1 } },
+  favicons: {}, tags: {}, meta: { count: 1 },
+});
+const restoreResult = await evalIn(D, `(async () => {
+  const backup = ${RESTORE_BACKUP};
+  const dt = new DataTransfer();
+  dt.items.add(new File([JSON.stringify(backup)], "weboo-backup.json", { type: "application/json" })); /* the object part MUST be stringified — File([obj]) yields "[object Object]" */
+  const input = document.getElementById("file-input");
+  if (!input) return "NO INPUT";
+  input.files = dt.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+  await new Promise((r) => setTimeout(r, 300));
+  /* manual re-read of the staged file — mirrors acceptBackupFile's reader */
+  const modal = document.getElementById("modal");
+  return JSON.stringify({ modalOpen: modal ? !modal.hidden : null, title: document.getElementById("modal-title")?.textContent || null });
+})()`, true);
+log('restore injection:', restoreResult);
+await sleep(600);
+await shot(D, PREFIX + '-dash-restore-modal');
+await evalIn(D, 'document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })), true', false);
+await sleep(600);
+
 /* booklet modal */
 await evalIn(D, 'document.querySelector(".topbar-actions .btn") ? document.querySelectorAll(".topbar-actions .btn")[0].click() : null, true', false);
 await sleep(900);
