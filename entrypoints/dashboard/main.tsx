@@ -11,9 +11,18 @@
  * (empty/load-more) · 4 (toolbar + list) · 5 (modals) · Task 5 (topbar,
  * restore/drawer sections, danger zone).
  */
+/* Astryx foundation (v0.25.2): the layered stylesheets load FIRST in the
+   entry module — reset -> astryx-base -> astryx-theme is the order the
+   files declare among themselves, and Weboo's UNLAYERED stylesheets
+   (globals.css + dashboard.css, linked in the shell head) always override
+   every Astryx layer regardless of load order (the @layer contract). */
+import "@astryxdesign/core/reset.css";
+import "@astryxdesign/core/astryx.css";
+import "@astryxdesign/theme-neutral/theme.css";
 import { createRoot } from "react-dom/client";
 import { StatsRegion, HostsRegion, BulkRegion, ThemeRegion, DotsRegion, SwitchesRegion, LanguageRegion, EmptyRegion, ToolbarRegion, ListRegion, PreviewModalRegion, RestoreModalRegion, BookletModalRegion, BackupModalRegion, TopbarActionsRegion, RestoreSectionRegion, DangerSectionRegion } from "../../src/dashboard/App";
 import { startData } from "../../src/dashboard/data";
+import { AstryxIntlGate } from "../../src/dashboard/components/AstryxIntlGate";
 import { initDrawerChrome } from "../../src/dashboard/chrome";
 
 startData();
@@ -79,4 +88,4 @@ if (restoreSecHost) mounts.push([restoreSecHost, <RestoreSectionRegion />]);
 const dangerSecHost = document.getElementById("danger-sec-host");
 if (dangerSecHost) mounts.push([dangerSecHost, <DangerSectionRegion />]);
 
-mounts.forEach(([host, el]) => { createRoot(host).render(el); });
+mounts.forEach(([host, el]) => { createRoot(host).render(<AstryxIntlGate>{el}</AstryxIntlGate>); });

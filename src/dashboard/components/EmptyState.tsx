@@ -6,10 +6,22 @@
  * + p.muted.small#empty-sub. Two copy variants (the controller's hasRecords
  * flag): an empty store invites the first highlight; a filtered-out store
  * points at the filters.
+ *
+ * v0.25.2 Astryx foundation — the fresh-install branch gains ONE Astryx
+ * Button (the foundation's proof component): «تنظیمات» opens the settings
+ * drawer, the natural first-run step. It renders ONLY when the store has no
+ * records at all (the filtered-out state keeps its exact markup), and the
+ * label rides the existing i18n key — zero new dictionary entries.
  */
+import { Button } from "@astryxdesign/core";
 import { t } from "../../../extension/shared/i18n.js";
 
-export function EmptyState({ shown, hasRecords }: { shown: boolean; hasRecords: boolean }) {
+export function EmptyState({ shown, hasRecords, onOpenSettings }: {
+  shown: boolean;
+  hasRecords: boolean;
+  /** v0.25.2 — the fresh-install CTA's handler (the region injects setDrawerOpen) */
+  onOpenSettings?: () => void;
+}) {
   return (
     <div className="empty" id="empty" hidden={!shown}>
       <div className="empty-ic" aria-hidden="true">
@@ -26,6 +38,11 @@ export function EmptyState({ shown, hasRecords }: { shown: boolean; hasRecords: 
           ? t("empty.noResultsSub")
           : t("empty.firstSub")}
       </p>
+      {!hasRecords && onOpenSettings ? (
+        <div style={{ marginTop: 16 }}>
+          <Button label={t("dash.settings")} onClick={onOpenSettings} />
+        </div>
+      ) : null}
     </div>
   );
 }

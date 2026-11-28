@@ -24,6 +24,7 @@ import { useSyncExternalStore } from "react";
 import {
   getData,
   subscribeData,
+  setDrawerOpen,
   setDisabledHosts,
   setSettings,
   openArticle,
@@ -196,7 +197,13 @@ export function BulkRegion() {
 export function EmptyRegion() {
   const s = useSyncExternalStore(subscribeData, getData);
   const { filtered } = listModel(s);
-  return <EmptyState shown={filtered.length === 0} hasRecords={s.records.length > 0} />;
+  return (
+    <EmptyState
+      shown={filtered.length === 0}
+      hasRecords={s.records.length > 0}
+      onOpenSettings={() => setDrawerOpen(true)} /* v0.25.2 — the Astryx foundation CTA (fresh install: open the drawer) */
+    />
+  );
 }
 
 /** Region roots 11-13 — the three modals (slice 5). The preview window is

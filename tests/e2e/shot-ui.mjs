@@ -183,9 +183,18 @@ const seed = {
   },
   'hlx:schemaVersion': 2,
 };
-const injected = await evalIn(swSession, 'chrome.storage.local.set(' + JSON.stringify(seed) + ').then(() => true)');
-if (injected !== true) { fail('seed failed', JSON.stringify(injected)); chrome.kill(); process.exit(1); }
-log('library seeded');
+if (process.env.SHOT_EMPTY === "1") {
+  /* empty-library run: settings only — captures the fresh-install state
+     (the Astryx empty-state CTA) without the seeded records */
+  const settingsOnly = { 'hlx:settings': seed['hlx:settings'], 'hlx:schemaVersion': 2 };
+  const injectedEmpty = await evalIn(swSession, 'chrome.storage.local.set(' + JSON.stringify(settingsOnly) + ').then(() => true)');
+  if (injectedEmpty !== true) { fail('settings seed failed', JSON.stringify(injectedEmpty)); chrome.kill(); process.exit(1); }
+  log('settings seeded (SHOT_EMPTY — no records)');
+} else {
+  const injected = await evalIn(swSession, 'chrome.storage.local.set(' + JSON.stringify(seed) + ').then(() => true)');
+  if (injected !== true) { fail('seed failed', JSON.stringify(injected)); chrome.kill(); process.exit(1); }
+  log('library seeded');
+}
 
 const setTheme = async (theme) => {
   const r = await evalIn(swSession, `(async () => { const o = await chrome.storage.local.get('hlx:settings'); const s = o['hlx:settings'] || {}; s.theme = '${theme}'; await chrome.storage.local.set({ 'hlx:settings': s }); return true; })()`);
