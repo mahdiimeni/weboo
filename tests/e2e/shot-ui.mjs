@@ -218,10 +218,15 @@ await viewport(D, 1280, 900);
 await sleep(800);
 await shot(D, PREFIX + '-dash-light-1280');
 
-/* settings drawer */
+/* settings drawer (desktop + mobile per the 360-390px craft rule) */
 await evalIn(D, 'document.getElementById("btn-settings").click(), true', false);
 await sleep(900);
 await shot(D, PREFIX + '-dash-drawer');
+await viewport(D, 400, 820);
+await sleep(600);
+await shot(D, PREFIX + '-dash-drawer-400');
+await viewport(D, 1280, 900);
+await sleep(400);
 await evalIn(D, 'document.getElementById("drawer-close").click(), true', false);
 await sleep(500);
 

@@ -395,12 +395,17 @@ describe("ThemeRadios + ColorDots + BehaviorSwitches (Phase 8 slice 7)", () => {
     const sec = setSec("switches");
     const { root } = mount(<BehaviorSwitches showToolbar={true} showBadge={false} onToggle={() => {}} />, sec);
     await tick();
-    const tb = sec.querySelector("#set-toolbar") as HTMLInputElement;
-    const bd = sec.querySelector("#set-badge") as HTMLInputElement;
-    expect(tb.checked).toBe(true);
-    expect(bd.checked).toBe(false);
-    expect(tb.closest("label")!.querySelector(".switch-lbl")?.textContent).toBe("نمایش نوار ابزار هنگام انتخاب متن");
-    expect(bd.closest("label")!.querySelector(".switch-lbl")?.textContent).toBe("نمایش شمارنده روی آیکون");
+    /* v0.25.2 Astryx Switch: the id lands on the FIELD root (astryx-switch-
+       field); the real input (role=switch) sits inside it, and the label is
+       the field's own text (FieldLabel) instead of the old .switch-lbl span */
+    const tb = sec.querySelector("#set-toolbar") as HTMLElement;
+    const bd = sec.querySelector("#set-badge") as HTMLElement;
+    const tbInput = tb.querySelector('input[role="switch"]') as HTMLInputElement;
+    const bdInput = bd.querySelector('input[role="switch"]') as HTMLInputElement;
+    expect(tbInput.checked).toBe(true);
+    expect(bdInput.checked).toBe(false);
+    expect(tb.textContent.trim()).toBe("نمایش نوار ابزار هنگام انتخاب متن");
+    expect(bd.textContent.trim()).toBe("نمایش شمارنده روی آیکون");
     root.unmount();
   });
 
@@ -416,9 +421,9 @@ describe("ThemeRadios + ColorDots + BehaviorSwitches (Phase 8 slice 7)", () => {
       sec
     );
     await tick();
-    (sec.querySelector("#set-toolbar") as HTMLInputElement).click();
+    (sec.querySelector('#set-toolbar input[role="switch"]') as HTMLInputElement).click();
     await tick();
-    (sec.querySelector("#set-badge") as HTMLInputElement).click();
+    (sec.querySelector('#set-badge input[role="switch"]') as HTMLInputElement).click();
     await tick();
     expect(calls).toEqual([["showToolbar", true], ["showBadge", true]]);
     root.unmount();
