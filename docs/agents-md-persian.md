@@ -1,13 +1,15 @@
-# Persian project rules (for CLAUDE.md / AGENTS.md / Cursor rules)
+# Persian project rules — the vibefarsi template, FILLED for Weboo
 
-Paste the block below into the file your coding agent reads on every turn:
-`CLAUDE.md` (Claude Code), `AGENTS.md` (Codex and most agents), or a
-`.cursor/rules/persian.mdc` file with `alwaysApply: true` (Cursor). It is the
-one-page summary of the VibeFarsi Persian skills, for projects that do not
-want to install each skill separately.
+This is Weboo's filled copy of the vibefarsi one-page Persian/RTL summary.
+`AGENTS.md` (at the repo root) is the operative one-page version; where this
+file and `AGENTS.md` differ, **`AGENTS.md` and the shipped UI win**. The
+original template text (the "Where to put it" / "Going further" sections at
+the end) stays below for reference.
 
-Edit the two bracketed choices first: the copy register and the component
-source.
+The template's bracketed choices are FILLED here: register = light
+conversational, font = bundled Vazirmatn. The Tailwind class examples of the
+upstream template are replaced with Weboo's vanilla-CSS logical properties
+(Weboo has no Tailwind).
 
 ---
 
@@ -20,9 +22,9 @@ every file you touch, without being reminded.
 - All user-facing text is Persian: labels, placeholders, errors, empty states,
   toasts, `aria-label`, page titles, metadata. Code identifiers, props, file
   names, commit messages stay English.
-- Register: [formal-but-human («می‌شود»، «کنید»، «است») | light
-  conversational («میشه»، «می‌تونید»، «کنید»)]. Never mix the two in one
-  screen. Never «می‌باشد»، «لازم به ذکر است»، «در راستای».
+- Register: **light conversational («میشه»، «می‌تونید»، «کنید»)** — this is
+  what the shipped UI speaks. Never mix the two in one screen. Never
+  «می‌باشد»، «لازم به ذکر است»، «در راستای».
 - No English defaults in copy: never «Oops», «Something went wrong»,
   «Submit», «Loading».
 - Orthography: ZWNJ (نیم‌فاصله) in compounds (می‌شود، ثبت‌نام، سفارش‌ها),
@@ -31,24 +33,31 @@ every file you touch, without being reminded.
 ### Direction and layout
 - `<html lang="fa" dir="rtl">` once; nothing else sets `dir` except LTR
   controls (phone, email, OTP, IBAN, card, URL, code).
-- Logical Tailwind classes only: `ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`,
-  `text-start`, `border-s`, `rounded-s-`. Never `ml-`, `pl-`, `left-`,
-  `text-left`, `border-l`, `space-x-*` (use `gap-*`).
+- Logical CSS properties only (vanilla CSS — Weboo has no Tailwind):
+  `margin-inline`/`padding-inline`, `inset-inline-start/end`,
+  `text-align: start`, `border-inline-start`. Never physical `margin-left`,
+  `padding-right`, `left:`, `text-align: left`; use `gap`, never `space-x`.
 - Do not use `flex-row-reverse` to "fix" RTL order.
 - "Next"/"submit" arrows point left (`ArrowLeft`); drawers open from the start
   edge.
 
 ### Typography
-- Font: [Vazirmatn | IRANSans] via the project's `--font-sans`. Never Inter,
-  Roboto, Geist or `system-ui` alone.
+- Font: **Vazirmatn** — the variable woff2 is BUNDLED at `extension/fonts/`
+  (declared in `globals.css` for the pages and `mark-style.css` for the
+  content widgets, served via `web_accessible_resources`; the Dastkhat bundle
+  is retired). There is no `--font-sans` custom property — the stacks are
+  `Vazirmatn, 'Segoe UI', Tahoma, sans-serif`. Never Inter, Roboto, Geist or
+  `system-ui` alone; never a remote font URL.
 - `letter-spacing: 0` on Persian; no `tracking-*`, no `uppercase`.
-- Body ~16px, line-height 1.7–1.9; headings line-height ≥ 1.2.
+- Body 14px (Weboo's dashboard/popup density), line-height 1.8; headings
+  line-height ≥ 1.2; buttons/labels 1.5 (the 40px control system).
 
 ### Numbers, money, dates
 - Visible digits are Persian ۰–۹; values, URLs, API payloads keep Latin digits.
 - Thousands separator «٬», decimal «٫», percent «٪» after the number.
-- Money: «۱۲٬۴۵۰٬۰۰۰ تومان», unit after the number; never «$» or «Toman»;
-  never mix تومان and ریال.
+- Money: Weboo has none — do not invent currency formatting (per `AGENTS.md`).
+  (Template rule for other projects: «۱۲٬۴۵۰٬۰۰۰ تومان», unit after the
+  number; never «$» or «Toman».)
 - Dates are Jalali (شمسی) in the UI, week starts Saturday, Friday is the
   weekend; store UTC ISO 8601; time zone `Asia/Tehran` (+03:30, no DST).
 - Relative time in Persian («۲ ساعت پیش»).
@@ -63,14 +72,18 @@ every file you touch, without being reminded.
   شروع شود.»
 
 ### Components and colors
-- Components come from [VibeFarsi (`npx vibefarsi add <slug>`) | the
-  project's `components/ui`]. Do not add shadcn or another LTR kit.
-- Colors only from theme tokens (`bg-background`, `text-muted-foreground`,
-  `border-border`, `bg-primary`, `text-brand`…). No hex/oklch in components.
-- Radius from `--radius`.
+- Components: Weboo's own React components (`src/dashboard/components/`) and
+  — for new surface work — Astryx through the token bridge
+  (`docs/ui/astryx-bridge.md`). Do not add shadcn or another LTR kit.
+- Colors only from Weboo's palette vars (`--bg/--card/--text/--muted/--line/
+  --accent/--danger/--info` + the Graphite `--r-*/--press/--depth-*` layer).
+  No hex/oklch in component rules.
+- Radius from the Graphite `--r-*` mapping (controls 10–12, surfaces 16,
+  overlays 16).
 
 ### Before you finish
-- Grep the diff for `ml-|mr-|pl-|pr-|left-|right-|text-left|text-right|space-x`.
+- Grep the diff for physical properties:
+  `padding-left|padding-right|margin-left|margin-right|left:|right:|text-align: left|text-align: right`.
 - Check every visible number is Persian and every date is Jalali.
 - Read every new string aloud in Persian: would an Iranian product ship it?
 

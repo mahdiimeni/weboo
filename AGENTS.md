@@ -2,8 +2,8 @@
 
 Project rules for every agent working in this repository. The full Persian/RTL
 rule source is [`docs/agents-md-persian.md`](docs/agents-md-persian.md)
-(installed from vibefarsi; the bracketed choices below are already filled for
-Weboo). The craft side lives in [`docs/ui-craft-rules.md`](docs/ui-craft-rules.md)
+(the vibefarsi template, filled for Weboo; where it differs from this file,
+this file wins). The craft side lives in [`docs/ui-craft-rules.md`](docs/ui-craft-rules.md)
 and the skills in `.claude/skills/`.
 
 ## Persian / RTL rules for this project
@@ -84,3 +84,62 @@ every file you touch, without being reminded.
 - Check every visible number went through `faNum` and every date through `fmtDate`.
 - Read every new string aloud in Persian: would an Iranian product ship it?
 - Run the gate: `bun run typecheck && bun run lint && bun run test && bun run build:wxt`.
+
+## Astryx integration — precedence and constraints
+
+Astryx (the component system whose agent block follows) is adopted as the UI
+component layer for new surface work. Where the Astryx block conflicts with
+the rules above, **Weboo's rules win**:
+
+- **RTL:** the Persian/RTL rules above are absolute. `InternationalizationProvider`
+  follows the app's language state (`src/dashboard/data.ts`); it never owns the
+  document direction (`html[dir]` stays Weboo's).
+- **Copy:** every user-facing string flows through the 12-language i18n
+  (`src/shared/i18n` — `t()`/`count()`); Astryx's shipped catalogs are fallback
+  chrome only. The Persian register and orthography rules apply to every
+  Astryx component label.
+- **Color:** Weboo's palette vars are the only color source (the frozen
+  palettes + Graphite mapping above). Astryx components read the token bridge
+  (`docs/ui/astryx-bridge.md`) — never the neutral defaults and never raw hex.
+- **Markup:** the page shells stay byte-stable (region hosts, ids, `data-i18n*`
+  attributes — pinned by packaging/i18n tests). Astryx components render
+  INSIDE the region hosts; they never replace the shells.
+- **Dependencies:** any Astryx usage lands together with its `package.json` +
+  `bun.lock` sync in the same commit (the v0.25.1 incident).
+- **Gates:** `bun run typecheck && bun run lint && bun run test && bun run
+  build:wxt` stays THE gate; `astryx doctor` is a supplementary check. The
+  plain-CSS path only — no StyleX compiler/build plugin unless a concrete,
+  documented need appears.
+
+<!-- ASTRYX:START -->
+Astryx v0.7.17 · 174 components
+CLI: run every command as `npx astryx <cmd>` (shown below as `astryx ...`).
+
+SETUP (once, in app entry e.g. main.tsx) — without these, components render unstyled:
+  import "@astryxdesign/core/reset.css";
+  import "@astryxdesign/core/astryx.css";
+
+WORKFLOW — start every page from a template, never from scratch:
+1. `astryx build "<idea>"` — names the template to scaffold from and the parts it lacks.
+2. `astryx template <name> <path>` — scaffold it; keep its frame, gap and padding; replace the content.
+3. `astryx component <Name>` to read props before using one; `astryx template <Block>` prints a block example to read for a part it lacks. Astryx names differ from other libraries: buttons, badges, tokens and tabs take their text in `label` (Text, Heading and Link take children), booleans start with `is` or `has` (`isOpen`, `isDisabled`), and every input takes `value` and `onChange`.
+Changing an existing page? Keep it: skip step 2 and add components inside its sections; read a block example when it helps.
+Before you deliver a build, run `astryx doctor --built <dir>`; don't deliver it if it fails.
+
+RULES:
+- No <div> — components handle all layout and spacing.
+- Read `astryx docs layout` before changing a template's frame.
+- Dense data = rows (Table, List/Item), not Card-wrapped lists. Badge = counts only.
+- Style with component props first, then tokens (var(--color-*|--spacing-*|--radius-*)). No raw hex/px. No StyleX/Tailwind compiler here — don't use xstyle/utility classes directly. Some templates use StyleX and need a compiler plugin; see `astryx docs styling-overview`.
+- THEMES: palettes and custom colors go through the theme, never :root overrides; so does a denser or roomier app (`editor set <name> spacing tight`), never gap and padding changes page by page. A change to one kind of part (the sidebar, its selected item, the gaps in a form) is a theme change too, not props on one page: `editor how "<ask>"` names the `set … --on <part>` line. No app yet: `astryx experimental theme preview app <dir>` makes a starter app that shows the theme. To make or change a theme (colors, fonts, corners, spacing, a look from a picture), prefer the experimental theme editor over hand-written theme files: `astryx experimental theme editor new <name> --like neutral`, then `editor set <name> <thing> <value>` or `editor how "<what you want>"`; wire it with `astryx theme add <name>`; after each change look at it with `astryx experimental theme editor show <name> --png` (takes pictures of real components) and open the PNGs it writes; a theme change is not done until you have looked at the pictures. In code, extend an imported theme to customize it; `theme eject <slug>` only forks source. See `astryx docs theme`.
+- SELF-CHECK: re-read the file; replace any raw <div>/<span>, imported .css/@apply, or hardcoded #hex/px with the component or a token.
+
+`astryx help` lists every command. Key ones beyond the workflow:
+  search "<query>"   find any component / hook / doc / template
+  discover <words>   integrations you could add
+  docs <topic>       getting-started, principles, tokens, theme … (`astryx docs` lists all)
+  docs cli           commands and API reference
+  docs authoring     build an integration package, and every field it holds
+  upgrade --from <old version> --apply   run after a dependency bump
+To remove this block, run `astryx init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
+<!-- ASTRYX:END -->
