@@ -18,6 +18,7 @@ export const ru: Record<TranslationKey, DictValue> = {
   'common.cancel': 'Отмена',
   'common.close': 'Закрыть',
   'common.delete': 'Удалить',
+  'astryx.tokenRemove': 'Удалить {label}',
   'common.add': 'Добавить',
   'common.confirm': 'Вы уверены?',
   'common.version': 'Версия',

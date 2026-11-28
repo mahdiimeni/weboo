@@ -18,6 +18,7 @@ export const tr: Record<TranslationKey, DictValue> = {
   'common.cancel': 'İptal',
   'common.close': 'Kapat',
   'common.delete': 'Sil',
+  'astryx.tokenRemove': '{label} kaldır',
   'common.add': 'Ekle',
   'common.confirm': 'Emin misiniz?',
   'common.version': 'Sürüm',

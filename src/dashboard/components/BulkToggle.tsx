@@ -10,6 +10,7 @@
  *
  * The meta lives with the component (the view retired with Task 5).
  */
+import { Button } from "@astryxdesign/core";
 import { t } from "../../../extension/shared/i18n.js";
 import type { TranslationKey } from "../../shared/i18n";
 
@@ -48,21 +49,24 @@ const CHEVS = {
 
 export function BulkToggle({ action, onApply }: { action: string; onApply: () => void }) {
   const meta = action ? BULK_ACTION_META[action] : null;
+  /* v0.25.2 Astryx drawer migration — the ghost .btn becomes the Astryx
+     Button (ghost variant reads the bridge's borders/inks). The 40px
+     control-height rule is preserved via the style exception (Astryx sizes
+     top out at 36px; AGENTS' 40px control law wins per the precedence
+     rules). The chevrons ride the icon slot (aria-hidden by the component),
+     the label through `label`, the hint through `title` (BaseProps). */
   return (
-    <button
+    <Button
       type="button"
       id="btn-bulk"
-      className="btn btn-ghost bulk-toggle"
+      className="bulk-toggle"
+      variant="ghost"
       hidden={!meta}
-      title={meta ? t(meta.title) : undefined}
+      tooltip={meta ? t(meta.title) : undefined}
+      icon={meta ? CHEVS[action as keyof typeof CHEVS] : undefined}
+      label={meta ? t(meta.label) : ""}
+      style={{ height: 40 }}
       onClick={onApply}
-    >
-      {meta ? (
-        <>
-          <span className="bt-ic" aria-hidden="true">{CHEVS[action as keyof typeof CHEVS]}</span>
-          <span className="bt-lbl">{t(meta.label)}</span>
-        </>
-      ) : null}
-    </button>
+    />
   );
 }

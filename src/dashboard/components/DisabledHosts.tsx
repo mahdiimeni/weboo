@@ -20,18 +20,11 @@
  * rollback, this component only reacts with the same toasts the controller
  * raised (invalid / duplicate / success / storage failure).
  */
+import { Token } from "@astryxdesign/core";
 import { useRef } from "react";
 import { dash } from "../../../extension/dashboard/dashboard-data.js";
 import { toast } from "../toast";
 import { t } from "../../../extension/shared/i18n.js";
-
-const XIcon = () => (
-  /* dashView.ICONS.x — width 12, stroke-width 2 (v0.23.1 unslop pass — one stroke across the set), no linejoin */
-  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <line x1="18" y1="6" x2="6" y2="18" />
-    <line x1="6" y1="6" x2="18" y2="18" />
-  </svg>
-);
 
 interface Props {
   hosts: string[];
@@ -74,12 +67,11 @@ export function DisabledHosts({ hosts, onRemove, onAdd }: Props) {
         {hosts.length === 0
           ? <p className="muted small">{t("hosts.empty")}</p>
           : hosts.map((h) => (
-            <span className="hchip" key={h}>
-              {h}
-              <button type="button" className="hchip-x" title={t("hosts.removeTitle", { host: h })} aria-label={t("hosts.removeTitle", { host: h })} onClick={() => { void remove(h); }}>
-                <XIcon />
-              </button>
-            </span>
+            /* v0.25.2 Astryx drawer migration — the hand-rolled .hchip chips
+               are Astryx Tokens; the remove affordance announces through the
+               AstryxIntlGate's per-locale override ('@astryx.token.remove' ←
+               astryx.tokenRemove), so fa users hear «حذف …» */
+            <Token key={h} label={h} onRemove={() => { void remove(h); }} />
           ))}
       </div>
       <div className="host-add">

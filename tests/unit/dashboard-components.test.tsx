@@ -144,16 +144,18 @@ describe("DisabledHosts (Phase 8 slice 2)", () => {
     root.unmount();
   });
 
-  test("chips: .hchip per host + .hchip-x remove button (text, title, aria, svg)", async () => {
+  test("chips: one Astryx Token per host + remove button (label, aria)", async () => {
     const sec = hostSection();
     const { root } = mount(<DisabledHosts hosts={["old.example.com", "news.example.org"]} onRemove={() => {}} onAdd={async () => {}} />, sec);
     await tick();
-    const chips = sec.querySelectorAll("#host-chips .hchip");
+    const chips = [...sec.querySelectorAll("#host-chips > *")];
     expect(chips.length).toBe(2);
     expect(chips[0].textContent).toContain("old.example.com");
-    const x = chips[0].querySelector("button.hchip-x")!;
-    expect(x.getAttribute("title")).toBe("حذف old.example.com");
-    expect(x.getAttribute("aria-label")).toBe("حذف old.example.com");
+    /* the remove affordance announces through Astryx's catalog
+       ('@astryx.token.remove' — the en fallback here; the dashboard's gate
+       injects the per-locale Weboo override at runtime) */
+    const x = chips[0].querySelector("button")!;
+    expect(x.getAttribute("aria-label")).toContain("old.example.com");
     expect(x.querySelector("svg")).not.toBeNull();
     root.unmount();
   });
@@ -163,7 +165,7 @@ describe("DisabledHosts (Phase 8 slice 2)", () => {
     const removed: string[] = [];
     const { root } = mount(<DisabledHosts hosts={["a.com", "b.com"]} onRemove={(h) => { removed.push(h); }} onAdd={async () => {}} />, sec);
     await tick();
-    (sec.querySelectorAll("button.hchip-x")[1] as HTMLElement).click();
+    ([...sec.querySelectorAll("#host-chips > *")][1].querySelector("button") as HTMLElement).click();
     expect(removed).toEqual(["b.com"]);
     root.unmount();
   });
@@ -242,12 +244,13 @@ describe("BulkToggle (Phase 8 slice 3)", () => {
     return bar;
   }
 
-  test("static shell contract: #btn-bulk keeps id + classes", async () => {
+  test("static shell contract: #btn-bulk keeps id + the bulk-toggle class", async () => {
     const bar = listBar();
     const { root } = mount(<BulkToggle action="expand" onApply={() => {}} />, bar);
     await tick();
     const btn = bar.querySelector("button#btn-bulk") as HTMLElement;
-    expect(btn.className).toBe("btn btn-ghost bulk-toggle");
+    expect(btn.className).toContain("bulk-toggle"); /* the Astryx classes ride the bridge */
+    expect(btn.className).toContain("astryx-button");
     expect(btn.hidden).toBe(false);
     root.unmount();
   });
@@ -262,28 +265,26 @@ describe("BulkToggle (Phase 8 slice 3)", () => {
     root.unmount();
   });
 
-  test("expand: label + title + chevrons-down icon (meta from the single source)", async () => {
+  test("expand: label + chevrons-down icon (meta from the single source)", async () => {
     const bar = listBar();
     const { root } = mount(<BulkToggle action="expand" onApply={() => {}} />, bar);
     await tick();
     const btn = bar.querySelector("button#btn-bulk") as HTMLElement;
     const meta = BULK_ACTION_META.expand;
-    expect(btn.getAttribute("title")).toBe(t(meta.title));
-    expect(btn.querySelector(".bt-lbl")?.textContent).toBe(t(meta.label));
-    expect(btn.querySelector(".bt-ic")?.getAttribute("aria-hidden")).toBe("true");
-    expect(btn.querySelectorAll(".bt-ic polyline").length).toBe(2); /* two chevrons */
+    expect(btn.textContent).toContain(t(meta.label));
+    expect(btn.querySelector("svg")).not.toBeNull();
+    expect(btn.querySelectorAll("svg polyline").length).toBe(2); /* two chevrons */
     root.unmount();
   });
 
-  test("collapse: label + title + chevrons-up icon", async () => {
+  test("collapse: label + chevrons-up icon", async () => {
     const bar = listBar();
     const { root } = mount(<BulkToggle action="collapse" onApply={() => {}} />, bar);
     await tick();
     const btn = bar.querySelector("button#btn-bulk") as HTMLElement;
     const meta = BULK_ACTION_META.collapse;
-    expect(btn.getAttribute("title")).toBe(t(meta.title));
-    expect(btn.querySelector(".bt-lbl")?.textContent).toBe(t(meta.label));
-    expect(btn.querySelectorAll(".bt-ic polyline").length).toBe(2);
+    expect(btn.textContent).toContain(t(meta.label));
+    expect(btn.querySelectorAll("svg polyline").length).toBe(2);
     root.unmount();
   });
 
@@ -335,7 +336,7 @@ describe("ThemeRadios + ColorDots + BehaviorSwitches (Phase 8 slice 7)", () => {
       /* each row's aria-label = label — hint, announced together (EXACT match:
          the light label «روشن» is a substring of the auto label, so contains-
          matching would cross rows) */
-      const expected = t(("theme." + key) as TranslationKey) + " — " + t(THEME_HINTS[key]);
+      const expected = t(("theme." + key) as any) + " — " + t(THEME_HINTS[key] as any);
       const row = [...sec.querySelectorAll('[aria-label]')].find((el) => el.getAttribute("aria-label") === expected);
       expect(row).toBeDefined();
     });

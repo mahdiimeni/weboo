@@ -18,6 +18,7 @@ export const ko: Record<TranslationKey, DictValue> = {
   'common.cancel': '취소',
   'common.close': '닫기',
   'common.delete': '삭제',
+  'astryx.tokenRemove': '{label} 제거',
   'common.add': '추가',
   'common.confirm': '확실합니까?',
   'common.version': '버전',

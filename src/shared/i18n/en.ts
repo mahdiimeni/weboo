@@ -16,6 +16,7 @@ export const en = {
   'common.cancel': 'Cancel',
   'common.close': 'Close',
   'common.delete': 'Delete',
+  'astryx.tokenRemove': 'Remove {label}',
   'common.add': 'Add',
   'common.confirm': 'Sure?',
   'common.version': 'Version',

@@ -18,6 +18,7 @@ export const fr: Record<TranslationKey, DictValue> = {
   'common.cancel': 'Annuler',
   'common.close': 'Fermer',
   'common.delete': 'Supprimer',
+  'astryx.tokenRemove': 'Supprimer {label}',
   'common.add': 'Ajouter',
   'common.confirm': 'Êtes-vous sûr ?',
   'common.version': 'Version',
