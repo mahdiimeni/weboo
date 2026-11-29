@@ -117,6 +117,22 @@ the rules above, **Weboo's rules win**:
   plain-CSS path only — no StyleX compiler/build plugin unless a concrete,
   documented need appears.
 
+#### Current sanctioned exceptions (v0.25.2 phase 3 — extend only with a stop-and-report)
+
+1. **40px control height via a documented inline exception** — the BulkToggle
+   Astryx Button carries `style={{ height: 40 }}`: Astryx's own sizes top out
+   at 36px, and the 40px control law wins per the precedence rules.
+2. **Native `<select>` for LanguageSelect** — Astryx Selector is a
+   portal/layer-based combobox that would clip inside the scrollable drawer,
+   and LayerProvider is deliberately unwired; the native select preserves the
+   40px row, RTL and keyboard semantics.
+3. **Modal contents-only** — ModalShell owns the frame (overlay, Escape,
+   focus, scroll overflow, margin-auto centering) and stays byte-stable;
+   Astryx Dialog primitives are not used at the frame level — modal CONTENTS
+   migrate, the shell does not.
+4. **PreviewModal is intentionally custom** — a reading surface with no form
+   controls to gain from Astryx.
+
 <!-- ASTRYX:START -->
 Astryx v0.7.17 · 174 components
 CLI: run every command as `npx astryx <cmd>` (shown below as `astryx ...`).

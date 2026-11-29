@@ -43,6 +43,20 @@ Weboo primary control. Weboo's amber reaches Astryx components only through
 the **warning** status tokens (deliberate: amber is our small-highlight/warning
 ink). Do not bridge `--color-accent` to `--accent`.
 
+## Selection semantics (phase 1, 2026-11-28 — `b8846a3`)
+
+Selection is **primary-ink everywhere** — there is no amber selection in
+Weboo. The bridge resolves it for every Astryx control automatically
+(`--color-accent → --primary`), and the hand-rolled selection states in
+`dashboard.css`/`popup.css` declare `--primary` directly (filter chips, the
+segmented sort control, the color-dot active ring, the checked switch tracks
+with their inverted knobs — pinned by the «قرارداد انتخاب» tests in
+`tests/unit/uitheme.test.ts`). Amber keeps only its sanctioned roles: the
+brand tile, the ink-line lead marker, non-selection hovers, and the
+focus-affordance family (focus ≠ selection). The six highlight marker hues
+are CONTENT, not selection — they are never bridged and never carry
+selection state.
+
 ## Status family mapping
 
 | Astryx token | Weboo source |

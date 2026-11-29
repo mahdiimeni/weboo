@@ -21,6 +21,11 @@
    near-white) — so it bridges to Weboo's `--primary`, NOT Weboo's amber
    `--accent` (amber stays reserved for small highlights). The amber reaches
    Astryx components only through the status family if a surface ever asks.
+   SELECTION (phase 1, b8846a3): this mapping makes every Astryx control's
+   selection state primary-ink by construction; the hand-rolled selection
+   rules in dashboard.css/popup.css declare --primary directly (pinned by
+   uitheme.test.ts). There is no amber selection anywhere in Weboo; the six
+   highlight marker hues are content and are never bridged.
 
    Theme switching: because the bridge re-exports Weboo's theme-scoped vars,
    an Astryx component follows light/dark + the user's language automatically.
