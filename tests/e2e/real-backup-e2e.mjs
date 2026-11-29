@@ -152,6 +152,10 @@ const seed = {
   },
   'hlx:f:zoomit.ir': { icon: 'data:image/png;base64,iVBORw0KGgo=', capturedAt: 1700000000000 },
   'hlx:tags': { 'https://zoomit.ir/a': ['فناوری'], 'https://en.wikipedia.org/wiki/Book': ['علم'] },
+  /* the rigs test the Persian product experience (the Persian-first copy
+     assertions below) — pin the language the way the schema 1→2 migration
+     keeps existing users on fa; v0.20.0 defaults fresh stores to 'en' */
+  'hlx:settings': { language: 'fa' },
   'hlx:schemaVersion': 1,
 };
 const injected = await evalIn(swSession,
@@ -194,12 +198,19 @@ const modalState = await evalIn(D, `(() => {
   const m = document.querySelector("#backup-modal");
   if (!m || m.hidden) return { open: false };
   const lists = [...m.querySelectorAll(".sel-list")];
+  /* v0.25.2 Astryx: the rows are CheckboxListItem <li>s — the semantic
+     target is the native checkbox (role=checkbox, OUR stable value attr),
+     never Astryx's generated classes; the row text lives on the li and
+     carries the label twice (hidden aria span + visible, the Astryx
+     FieldLabel pattern) */
+  const rowTexts = (list) => [...(list?.querySelectorAll('input[type="checkbox"]') || [])]
+    .map((i) => i.closest("li")?.textContent || "");
   return {
     open: true,
     lists: lists.length,
-    sites: [...(lists[0]?.querySelectorAll(".sel-item") || [])].map((r) => r.textContent),
-    articles: lists[1]?.querySelectorAll(".sel-item").length,
-    tags: lists[2]?.querySelectorAll(".sel-item").length,
+    sites: rowTexts(lists[0]),
+    articles: lists[1]?.querySelectorAll('input[type="checkbox"]').length,
+    tags: lists[2]?.querySelectorAll('input[type="checkbox"]').length,
     goDisabled: m.querySelector("#backup-go")?.disabled,
   };
 })()`);
@@ -210,11 +221,13 @@ probes.pickersFedFromRealStorage = modalState.lists === 3 &&
   modalState.articles === 3 && modalState.tags === 2 &&
   modalState.goDisabled === true; /* nothing selected yet */
 
-/* 3) check the zoomit.ir SITE row → live count = ۲, button arms */
+/* 3) check the zoomit.ir SITE row → live count = ۲, button arms. The row is
+   found by its visible text (the user path) but clicked via the native
+   checkbox inside it — the li the migration renders keeps the input. */
 await evalIn(D, `(() => {
-  const row = [...document.querySelectorAll("#backup-modal .sel-list")[0].querySelectorAll(".sel-item")]
+  const row = [...document.querySelectorAll("#backup-modal .sel-list")[0].querySelectorAll("li")]
     .find((r) => r.textContent.includes("zoomit.ir"));
-  row.querySelector("input").click();
+  row.querySelector('input[type="checkbox"]').click();
 })()`);
 await sleep(200);
 const armed = await evalIn(D, `(() => {

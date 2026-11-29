@@ -172,6 +172,10 @@ const seed = {
     r3: rec('r3', 'en.wikipedia.org', 'https://en.wikipedia.org/wiki/Book', 'Book - Wikipedia', 'A book is a medium for recording information.'),
   },
   'hlx:tags': { 'https://zoomit.ir/a': ['فناوری'], 'https://en.wikipedia.org/wiki/Book': ['علم'] },
+  /* the rigs test the Persian product experience (the Persian-first copy
+     assertions below) — pin the language the way the schema 1→2 migration
+     keeps existing users on fa; v0.20.0 defaults fresh stores to 'en' */
+  'hlx:settings': { language: 'fa' },
   'hlx:schemaVersion': 1,
 };
 const injected = await evalIn(swSession,
@@ -207,14 +211,20 @@ await sleep(400);
 const modalState = await evalIn(D, `(() => {
   const m = document.querySelector("#booklet-modal");
   if (!m || m.hidden) return { open: false };
-  const rows = [...(m.querySelector(".sel-list")?.querySelectorAll(".sel-item") || [])].map((r) => r.textContent);
-  const fonts = [...m.querySelectorAll('input[name="bk-font"]')].map((r) => r.value);
+  /* v0.25.2 Astryx: the picker rows are CheckboxListItem <li>s — enumerate
+     the native checkboxes (OUR stable value attr) and read the row text from
+     the li; the font radios carry generated group names, so query by OUR
+     value attribute */
+  const rows = [...(m.querySelector(".sel-list")?.querySelectorAll('input[type="checkbox"]') || [])]
+    .map((i) => i.closest("li")?.textContent || "");
+  const fonts = [...m.querySelectorAll('input[type="radio"]')]
+    .filter((r) => ["vazir", "custom"].includes(r.value)).map((r) => r.value);
   return {
     open: true,
     rows,
     status: m.querySelector("#booklet-status")?.textContent || '',
     fonts,
-    vazirChecked: m.querySelector('input[name="bk-font"][value="vazir"]')?.checked,
+    vazirChecked: m.querySelector('input[type="radio"][value="vazir"]')?.checked,
     goDisabled: m.querySelector("#bk-go")?.disabled,
   };
 })()`);
@@ -273,13 +283,14 @@ await sleep(400);
 probes.freshPickerPerOpen = (await evalIn(D,
   'document.querySelector("#booklet-modal .sel-list input")?.checked')) === false;
 await evalIn(D, `(() => {
-  const row = [...document.querySelectorAll("#booklet-modal .sel-list .sel-item")]
+  const row = [...document.querySelectorAll("#booklet-modal .sel-list li")]
     .find((r) => r.textContent.includes("زومیت الف"));
-  row.querySelector("input").click();
+  row.querySelector('input[type="checkbox"]').click();
 })()`);
 /* pick the custom local-font row and type a name — the React-controlled
-   input needs the native value setter so onChange really fires */
-await evalIn(D, 'document.querySelector(\'#booklet-modal input[name="bk-font"][value="custom"]\').click()');
+   input needs the native value setter so onChange really fires (real Chrome:
+   the input path is live; the setter is for React's value tracker) */
+await evalIn(D, 'document.querySelector(\'#booklet-modal input[type="radio"][value="custom"]\').click()');
 await evalIn(D, `(() => {
   const input = document.querySelector("#bk-custom-font");
   const set = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
@@ -291,8 +302,8 @@ const armed = await evalIn(D, `(() => {
   const m = document.querySelector("#booklet-modal");
   return {
     status: m.querySelector("#booklet-status")?.textContent || '',
-    vazirChecked: m.querySelector('input[name="bk-font"][value="vazir"]')?.checked,
-    customChecked: m.querySelector('input[name="bk-font"][value="custom"]')?.checked,
+    vazirChecked: m.querySelector('input[type="radio"][value="vazir"]')?.checked,
+    customChecked: m.querySelector('input[type="radio"][value="custom"]')?.checked,
     goArmed: m.querySelector("#bk-go")?.disabled === false,
   };
 })()`);
@@ -321,11 +332,11 @@ if (!dash2Ready) { fail('second dashboard never rendered'); chrome.kill(); proce
 await evalIn(D2, 'document.querySelector("#btn-booklet").click()');
 await sleep(400);
 await evalIn(D2, `(() => {
-  const row = [...document.querySelectorAll("#booklet-modal .sel-list .sel-item")]
+  const row = [...document.querySelectorAll("#booklet-modal .sel-list li")]
     .find((r) => r.textContent.includes("زومیت الف"));
-  row.querySelector("input").click();
+  row.querySelector('input[type="checkbox"]').click();
 })()`);
-await evalIn(D2, 'document.querySelector(\'#booklet-modal input[name="bk-font"][value="custom"]\').click()');
+await evalIn(D2, 'document.querySelector(\'#booklet-modal input[type="radio"][value="custom"]\').click()');
 await evalIn(D2, `(() => {
   const input = document.querySelector("#bk-custom-font");
   const set = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
