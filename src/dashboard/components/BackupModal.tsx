@@ -20,7 +20,7 @@
  * download disabled. Same overlay/modal family: Escape + انصراف close;
  * overlay clicks don't.
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { BackupSelection } from "../../types/storage";
 import { format } from "../../../extension/shared/format.js";
 import { t, count } from "../../../extension/shared/i18n.js";
@@ -39,10 +39,19 @@ export function BackupModal({ req, onClose, options, countOf, onExport }: {
   const [articles, setArticles] = useState<Set<string>>(new Set());
   const [tags, setTags] = useState<Set<string>>(new Set());
 
-  /* fresh selection per open — the modal is a one-shot picker */
-  useEffect(() => {
+  /* fresh selection per open — the modal is a one-shot picker. The reset
+     rides the closed→open transition ADJUSTED DURING RENDER (React's
+     store-information-from-previous-renders pattern): a passive effect
+     flushes late in happy-dom (only on the next discrete event, never on
+     timers) and would clobber the first interaction right after open — the
+     race the modal tests kept hitting. A render-time adjustment commits
+     synchronously with the open render itself; on mount prevOpen starts at
+     req.open so the fresh defaults skip the reset. */
+  const [prevOpen, setPrevOpen] = useState(req.open);
+  if (req.open !== prevOpen) {
+    setPrevOpen(req.open);
     if (req.open) { setHosts(new Set()); setArticles(new Set()); setTags(new Set()); }
-  }, [req.open]);
+  }
 
   const sel: BackupSelection = { hosts: Array.from(hosts), articles: Array.from(articles), tags: Array.from(tags) };
   const picked = hosts.size + articles.size + tags.size;

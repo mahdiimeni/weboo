@@ -12,7 +12,7 @@
  * (the 40px control law). The flow (mode state, busy guard, go/close) is
  * untouched.
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MetadataList, MetadataListItem, RadioList, RadioListItem } from "@astryxdesign/core";
 import { format } from "../../../extension/shared/format.js";
 import { APP_NAME, VERSION } from "../../../extension/shared/constants.js";
@@ -29,7 +29,17 @@ export function RestoreModal({ req, onClose, onImport }: {
   const [mode, setMode] = useState("merge");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { if (req.open) setMode("merge"); }, [req.open]);
+  /* merge is the per-open default — reset on the closed→open transition,
+     adjusted DURING RENDER (React's store-information-from-previous-renders
+     pattern). A passive effect flushes late in happy-dom (only on the next
+     discrete event) and would clobber the first interaction after open; a
+     render-time adjustment commits with the open render itself. On mount
+     prevOpen starts at req.open, so the fresh default skips the reset. */
+  const [prevOpen, setPrevOpen] = useState(req.open);
+  if (req.open !== prevOpen) {
+    setPrevOpen(req.open);
+    if (req.open) setMode("merge");
+  }
 
   async function go() {
     if (!backup || busy) return;
