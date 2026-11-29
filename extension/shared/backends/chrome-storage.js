@@ -74,9 +74,39 @@
   /* ---------- chrome.storage.local backend ---------- */
 
   function chromeStorage() {
-    var area = (globalThis.chrome && globalThis.chrome.storage && globalThis.chrome.storage.local) || null;
-    if (!area) return memoryArea(); /* graceful degradation — same behavior as v1.0.5 */
+    /* The backend resolves at FIRST USE, not at factory time. Under bun's
+       parallel test workers the module can evaluate before the test world
+       installs its chrome mock — a construction-time capture silently froze
+       the in-memory fallback for every later file in that worker (the
+       v0.26.0 CI red: the delete-all "succeeded" against the fallback while
+       the mocked-chrome truth never moved). The real extension reads the
+       same global at boot, so first-use resolution is behavior-neutral
+       there; once resolved (the chrome adapter or the in-memory fallback)
+       the choice sticks for the adapter's lifetime — the same semantics as
+       before. Both shapes are port-conformant (promise API) — the choice
+       picks the WHOLE backend object, never a mixed delegation. */
+    var backend = null;
+    function theBackend() {
+      if (backend === null) {
+        var area = (globalThis.chrome && globalThis.chrome.storage && globalThis.chrome.storage.local) || null;
+        backend = area ? chromeAdapter(area) : memoryArea(); /* graceful degradation — same behavior as v1.0.5 */
+      }
+      return backend;
+    }
 
+    return {
+      get: function (key) { return theBackend().get(key); },
+      set: function (items) { return theBackend().set(items); },
+      remove: function (keys) { return theBackend().remove(keys); },
+      bytes: function () { return theBackend().bytes(); },
+      onChange: function (cb) { return theBackend().onChange(cb); },
+    };
+  }
+
+  /* The chrome.storage.local adapter — callback API wrapped into the port's
+     promise contract. The area is captured ONCE per adapter (an adapter is
+     only built when the area exists). */
+  function chromeAdapter(area) {
     function lastError() {
       return (globalThis.chrome && globalThis.chrome.runtime && globalThis.chrome.runtime.lastError) || null;
     }
