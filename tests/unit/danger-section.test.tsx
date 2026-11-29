@@ -31,11 +31,21 @@ beforeEach(() => {
 const tick = () => new Promise((r) => setTimeout(r, 20));
 
 /** Waits until cond() holds (storage writes drain asynchronously through
- *  the store's queue + the mocked chrome callbacks). */
-async function until(cond: () => boolean, ms = 2000): Promise<void> {
+ *  the store's queue + the mocked chrome callbacks). THROWS on expiry with
+ *  the live state — the old silent expiry surfaced 2s later as a misleading
+ *  assertion failure (Received: 2) and made the suite CI-fragile: a loaded
+ *  runner could stall the chain past the budget with zero diagnostics. */
+async function until(cond: () => boolean, ms = 8000): Promise<void> {
   const t0 = Date.now();
   while (!cond()) {
-    if (Date.now() - t0 > ms) return;
+    if (Date.now() - t0 > ms) {
+      const go = document.querySelector("#danger-go") as HTMLButtonElement | null;
+      throw new Error(
+        `until: condition never held in ${ms}ms — ` +
+        `go.disabled=${go?.disabled}, hosts=${recordHostsInTruth().length}, ` +
+        `settings=${!!chromeMock.__state.data["hlx:settings"]}`
+      );
+    }
     await new Promise((r) => setTimeout(r, 25));
   }
 }
@@ -119,6 +129,10 @@ describe("منطقه‌ی خطر (DangerSectionRegion) — جریان حذف ه�
     await tick();
     arm(host); await tick();
     await typeWord(host, "حذف");
+    /* the enabled COMMIT must land before the click — React swallows clicks
+       on elements whose props still say disabled (shouldPreventMouseEvent),
+       and a blind 20ms tick raced the CI runner's slower commit here */
+    await until(() => !goBtn(host).disabled);
     goBtn(host).click();
     /* the storage truth: every hlx:d:* bucket gone; settings survive.
        clearAll wipes every hlx key and the settings restore is a SEPARATE
@@ -144,6 +158,9 @@ describe("منطقه‌ی خطر (DangerSectionRegion) — جریان حذف ه�
     await tick();
     arm(host); await tick();
     await typeWord(host, "delete");
+    /* the same enabled-commit wait — the Enter dispatch is swallowed unless
+       wordOk has committed */
+    await until(() => !goBtn(host).disabled);
     const input = host.querySelector("#danger-input") as HTMLInputElement;
     input.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     await until(() => recordHostsInTruth().length === 0);
