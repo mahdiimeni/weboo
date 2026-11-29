@@ -271,7 +271,7 @@ body {
 
 /* Press feedback — the VibeFarsi craft rule: controls answer the pointer
    (scale press, tokenized; disabled for reduced-motion above). */
-.btn:active, .icon-btn:active, .cdot:active, .hchip-x:active { transform: var(--press); }
+.btn:active, .icon-btn:active, .cdot:active { transform: var(--press); }
 
 /* ---------- Body ---------- */
 .container {
@@ -448,9 +448,6 @@ body {
   display: flex; align-items: center; gap: 10px;
 }
 .bulk-toggle { margin-bottom: var(--sp-4); }
-.bulk-toggle .bt-ic { display: inline-flex; color: var(--accent-h); }
-.bulk-toggle .bt-ic svg { display: block; }
-.bulk-toggle .bt-lbl { white-space: nowrap; }
 
 /* ---------- Direction sections (v0.2.0) ----------
    RTL and LTR articles render in their own labeled sections; the section
@@ -751,12 +748,6 @@ body {
 .item-date { color: var(--muted); font-size: 12px; }
 .item-actions { display: flex; align-items: center; gap: 2px; }
 
-.item-more {
-  padding: var(--sp-2) var(--sp-4);
-  color: var(--muted); font-size: 12px;
-  border-top: 1px dashed var(--line);
-}
-
 .load-more {
   display: block;
   margin: 4px auto 0;
@@ -831,7 +822,6 @@ body {
   color: var(--text);
 }
 .set-sec .muted { margin: 0; }
-.set-sec .switch-box + .switch-box { margin-top: 2px; }
 
 /* v0.23.0 «grouped & quieter» — drawer groups: a quiet muted title with a
    hairline rule running to the end edge, then the group's sections. */
@@ -850,27 +840,14 @@ body {
 }
 .drawer-group { display: flex; flex-direction: column; gap: 10px; }
 
-/* Theme picker — a ONE-ROW family of preview mini-cards. The checked card
-   keeps the accent selection treatment. The mini canvases depict BOTH themes
-   regardless of the ACTIVE theme: light illustrates the paper ramp, dark
-   mirrors the frozen palette VALUES (uitheme.test.ts owns the tokens —
-   do not drift). */
+/* Theme picker (v0.25.2 Astryx drawer migration) — the hand-rolled .tcard
+   label cards retired; the rows are Astryx RadioListItems now. What survives
+   is the preview canvas each row carries in startContent (.tcard-prev-*),
+   and the canvases depict BOTH themes regardless of the ACTIVE theme: light
+   illustrates the paper ramp, dark mirrors the frozen palette VALUES
+   (uitheme.test.ts owns the tokens — do not drift). The host div stays the
+   byte-stable shell's #theme-radios.theme-cards. */
 .theme-cards { display: flex; gap: 8px; }
-.tcard {
-  position: relative;
-  flex: 1 1 0; min-width: 0;
-  display: flex; flex-direction: column; gap: 6px;
-  border: 1px solid var(--line); border-radius: var(--r-surface);
-  padding: var(--sp-3);
-  cursor: pointer;
-  transition: border-color var(--motion), background var(--motion);
-}
-.tcard input { position: absolute; opacity: 0; pointer-events: none; }
-.tcard:hover { border-color: var(--accent); }
-.tcard:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
-.tcard:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tcard-txt { display: flex; align-items: center; }
-.tcard-txt strong { font-size: 13px; font-weight: 500; }
 .tcard-prev {
   display: flex; flex-direction: column; gap: 3px;
   height: 44px;
@@ -897,9 +874,6 @@ body {
    full-width like the export modal's action buttons (one visual family for
    "primary action of a section"), the same .btn look it always had. */
 .restore-sec .btn { width: 100%; justify-content: center; }
-
-/* Theme radios (settings) — same pattern as the restore-modal radios */
-.set-sec .radio-list { margin-bottom: 0; }
 
 /* v0.8.2 — the dots ride ONE flex row; padding keeps focus rings unclipped. */
 .color-dots { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 3px 2px; }
@@ -937,26 +911,6 @@ body {
 .host-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 /* v0.25 — disabled hosts are quiet paper tags; the removal affordance warms
    to danger only on hover */
-.hchip {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: var(--bg);
-  color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 2px 6px 2px 10px;
-  font-size: 12px; font-weight: 400;
-  direction: ltr;
-}
-.hchip-x {
-  width: 20px; height: 20px;
-  display: grid; place-items: center;
-  border: none; border-radius: 6px;
-  background: transparent; color: inherit;
-  cursor: pointer;
-}
-.hchip-x:hover { background: var(--danger-bg); color: var(--danger-h); }
-.hchip-x svg { display: block; }
-
 .host-add { display: flex; gap: 6px; }
 .host-add input {
   flex: 1; min-width: 0;
@@ -1027,17 +981,9 @@ html[dir="ltr"] .host-add input::placeholder { direction: ltr; text-align: left;
 .sum-row:last-child { border-bottom: none; }
 .sum-row strong { font-size: 13px; font-weight: 500; }
 
-.radio-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-.radio {
-  display: flex; align-items: flex-start; gap: 10px;
-  border: 1px solid var(--line); border-radius: var(--r-surface);
-  padding: var(--sp-3);
-  cursor: pointer;
-  transition: border-color var(--motion), background var(--motion);
-}
-.radio:hover { border-color: var(--accent); }
-.radio:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
-.radio input { margin-top: 5px; accent-color: var(--accent); flex: none; }
+/* the label-content wrapper the custom local-font row renders inside the
+   Astryx RadioListItem's rich label (the hand-rolled .radio cards retired
+   with the 2a/2c migrations — only this content wrapper survives) */
 .radio-txt { display: flex; flex-direction: column; }
 .radio-txt strong { font-size: 13px; font-weight: 500; }
 .radio-txt .small { line-height: 1.6; }
@@ -1053,8 +999,6 @@ html[dir="ltr"] .host-add input::placeholder { direction: ltr; text-align: left;
   font: inherit; font-size: 13px; line-height: 1.5;
 }
 .radio-txt input:focus { outline: none; border-color: var(--primary); }
-.radio-danger:has(input:checked) { border-color: var(--danger); background: var(--danger-bg); }
-.radio-danger input { accent-color: var(--danger); }
 
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
@@ -1069,7 +1013,6 @@ html[dir="ltr"] .host-add input::placeholder { direction: ltr; text-align: left;
 .exp-sec .muted { margin: 0 0 12px; }
 .exp-sec .btn { width: 100%; justify-content: center; }
 .exp-sec + .exp-sec { margin-top: 2px; }
-.exp-sec .radio-list { margin-bottom: 12px; }
 
 /* ---------- Selective backup modal («بک‌آپ انتخابی») ---------- */
 .sel-list {
