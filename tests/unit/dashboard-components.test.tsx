@@ -6,6 +6,22 @@
  * setupDom — the same fresh-world-per-test pattern the view tests use.
  * Components under test render the SAME markup the retired builders wrote
  * (ids/classes are load-bearing: the controller and E2E smokes query them).
+ *
+ * RUN THIS FILE THROUGH THE FULL SUITE, not solo (`bun test <this file>`):
+ * react-dom freezes isInputEventSupported at module-load time, and bun loads
+ * test files sequentially — in the suite, earlier files' setupDom has already
+ * installed a happy-dom window on globalThis, so the input-event path for
+ * controlled TEXT inputs is active. Solo, react-dom loads before any window
+ * exists (canUseDOM=false at load) and typing tests fall into React's
+ * keyup/keydown polyfill where dispatched input events never fire onChange —
+ * checkbox/radio clicks are click-delegated and unaffected. This is the real
+ * mechanism behind the historical «flaky typing under load» note.
+ *
+ * Modal per-open state resets ride RENDER-TIME transitions (the
+ * store-previous-render pattern, see BookletModal/BackupModal/RestoreModal) —
+ * a passive effect flushes lazily in happy-dom (only on the next discrete
+ * event, never on timers) and would clobber the first interaction right
+ * after mount — never settle-effects for modal resets.
  */
 import { describe, test, expect, beforeEach } from "bun:test";
 import { setupDom } from "./helpers/engine";
@@ -600,10 +616,12 @@ describe("Modals (Phase 8 slice 5)", () => {
     const rows = [...h.querySelectorAll("#booklet-summary .sum-row")].map((r) => r.textContent);
     expect(rows.length).toBe(3);
     expect(rows[0]).toContain(dash.faNum(7));
-    expect(h.querySelectorAll('input[name="bk-format"]').length).toBe(2);
-    expect(h.querySelectorAll('input[name="bk-color"]').length).toBe(2);
-    expect(h.querySelectorAll('input[name="bk-font"]').length).toBe(FONTS.length + 1); /* presets + the custom local-font row */
-    (h.querySelector('input[name="bk-format"][value="pdf"]') as HTMLInputElement).click();
+    /* v0.25.2 Astryx: the radio groups generate internal names — assert by
+       the item values */
+    for (const v of ["html", "pdf", "color", "bw", "vazir", "custom"]) {
+      expect(h.querySelector('input[value="' + v + '"]')).not.toBeNull();
+    }
+    (h.querySelector('input[value="pdf"]') as HTMLInputElement).click();
     await tick();
     (h.querySelector("#bk-go") as HTMLElement).click();
     await tick();
@@ -800,8 +818,8 @@ describe("BookletModal — انتخاب مقاله‌ها و فونت (Task 88)"
   test("انتخاب مقاله‌ها: رندر از options + وضعیت پیش‌فرض «همه‌ی مقاله‌ها» (default-all)", async () => {
     const capture: { o?: any } = {};
     const { root, host: h } = booklet(capture);
-    await tick();
-    const rows = [...h.querySelectorAll(".sel-list .sel-item")].map((r) => r.textContent);
+    await tick(); /* the per-open reset is a render-time adjustment — no scheduler race to settle */
+    const rows = [...h.querySelectorAll(".sel-list li")].map((r) => r.textContent);
     expect(rows.length).toBe(3);
     expect(rows[0]).toContain("مقاله الف");
     expect(rows[0]).toContain(dash.faNum(3));
@@ -815,7 +833,7 @@ describe("BookletModal — انتخاب مقاله‌ها و فونت (Task 88)"
   test("انتخاب دو مقاله: وضعیت زنده از خود ردیف‌ها + onBooklet دقیقاً همان کلیدها", async () => {
     const capture: { o?: any } = {};
     const { root, host: h } = booklet(capture);
-    await tick();
+    await tick(); /* the per-open reset is a render-time adjustment — no scheduler race to settle */
     const boxes = [...h.querySelectorAll('.sel-list input[type="checkbox"]')] as HTMLInputElement[];
     boxes[0].click(); await tick();
     boxes[1].click(); await tick();
@@ -832,9 +850,11 @@ describe("BookletModal — انتخاب مقاله‌ها و فونت (Task 88)"
     const capture: { o?: any } = {};
     const { root, host: h } = booklet(capture);
     await tick();
-    const radios = [...h.querySelectorAll('input[name="bk-font"]')] as HTMLInputElement[];
+    /* v0.25.2 Astryx: the radio groups generate internal names — the tests
+       query by the item values (unique across the modal) */
+    const radios = [...h.querySelectorAll<HTMLInputElement>('input[type="radio"]')].filter((r) => ["vazir", "custom"].includes(r.value));
     expect(radios.length).toBe(2); /* vazir preset + the custom local-font row */
-    expect((h.querySelector('input[name="bk-font"][value="vazir"]') as HTMLInputElement).checked).toBe(true);
+    expect((h.querySelector('input[value="vazir"]') as HTMLInputElement).checked).toBe(true);
     (h.querySelector("#bk-go") as HTMLElement).click();
     await tick();
     expect(capture.o).toEqual({ articles: [], font: "vazir", customFont: undefined });
@@ -844,14 +864,9 @@ describe("BookletModal — انتخاب مقاله‌ها و فونت (Task 88)"
   test("فونت دلخواه: تا نام نوشته نشود دکمه غیرفعال است؛ با نام، onBooklet دقیقاً همان را می‌برد", async () => {
     const capture: { o?: any } = {};
     const { root, host: h } = booklet(capture);
-    /* the mount effect (fresh picker per open) resets the font selection —
-       wait for it to settle before interacting, or a slow-tick run resets
-       the radio AFTER the click (the observed flake: this test raced its
-       own effect on the untouched source too). Five ticks ≈ 100ms clears the
-       scheduler even on a loaded machine. */
-    await tick(); await tick(); await tick(); await tick(); await tick();
-    (h.querySelector('input[name="bk-font"][value="custom"]') as HTMLInputElement).click();
-    await tick(); await tick(); await tick();
+    await tick(); /* the per-open reset is a render-time adjustment — no scheduler race to settle */
+    (h.querySelector('input[value="custom"]') as HTMLInputElement).click();
+    await tick();
     const input = h.querySelector("#bk-custom-font") as HTMLInputElement;
     expect(input.disabled).toBe(false); /* enabled once the custom radio is picked */
     expect((h.querySelector("#bk-go") as HTMLButtonElement).disabled).toBe(true); /* no name yet */
@@ -873,7 +888,7 @@ describe("BookletModal — انتخاب مقاله‌ها و فونت (Task 88)"
     const capture: { o?: any } = {};
     const { root, host: h } = booklet(capture);
     await tick();
-    (h.querySelector('input[name="bk-font"][value="custom"]') as HTMLInputElement).click();
+    (h.querySelector('input[value="custom"]') as HTMLInputElement).click();
     await tick();
     const input = h.querySelector("#bk-custom-font") as HTMLInputElement;
     input.value = '   ";{}  '; /* sanitizes to nothing */
@@ -890,7 +905,7 @@ describe("BookletModal — انتخاب مقاله‌ها و فونت (Task 88)"
     await tick();
     (h.querySelector('.sel-list input[type="checkbox"]') as HTMLInputElement).click();
     await tick();
-    (h.querySelector('input[name="bk-font"][value="custom"]') as HTMLInputElement).click();
+    (h.querySelector('input[value="custom"]') as HTMLInputElement).click();
     await tick();
     const base = {
       onClose: () => {},
@@ -905,7 +920,7 @@ describe("BookletModal — انتخاب مقاله‌ها و فونت (Task 88)"
     root.render(<BookletModal req={{ open: true, payload: { kind: "booklet" } }} {...base} />);
     await tick();
     expect((h.querySelector('.sel-list input[type="checkbox"]') as HTMLInputElement).checked).toBe(false);
-    expect((h.querySelector('input[name="bk-font"][value="vazir"]') as HTMLInputElement).checked).toBe(true);
+    expect((h.querySelector('input[value="vazir"]') as HTMLInputElement).checked).toBe(true);
     expect((h.querySelector("#booklet-status") as HTMLElement).textContent).toContain("همه‌ی مقاله‌ها");
     root.unmount();
   });

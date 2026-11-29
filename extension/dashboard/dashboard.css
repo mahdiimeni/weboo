@@ -1041,6 +1041,18 @@ html[dir="ltr"] .host-add input::placeholder { direction: ltr; text-align: left;
 .radio-txt { display: flex; flex-direction: column; }
 .radio-txt strong { font-size: 13px; font-weight: 500; }
 .radio-txt .small { line-height: 1.6; }
+/* the custom local-font field rides INSIDE the Astryx radio row's rich
+   label (2c): the Astryx reset zeroes every border-width, so the field
+   restates the house look — 40px control, --line border; focus carries
+   the bridge's primary ink (the same --color-accent→--primary mapping
+   the Astryx fields in this modal focus with). */
+.radio-txt input {
+  height: 40px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--card); color: var(--text);
+  font: inherit; font-size: 13px; line-height: 1.5;
+}
+.radio-txt input:focus { outline: none; border-color: var(--primary); }
 .radio-danger:has(input:checked) { border-color: var(--danger); background: var(--danger-bg); }
 .radio-danger input { accent-color: var(--danger); }
 
