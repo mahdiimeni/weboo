@@ -5,6 +5,7 @@ export const de = {
     'common.cancel': 'Abbrechen',
     'common.close': 'Schließen',
     'common.delete': 'Löschen',
+    'astryx.tokenRemove': '{label} entfernen',
     'common.add': 'Hinzufügen',
     'common.confirm': 'Sicher?',
     'common.version': 'Version',

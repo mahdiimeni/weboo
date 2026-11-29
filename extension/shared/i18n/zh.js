@@ -5,6 +5,7 @@ export const zh = {
     'common.cancel': '取消',
     'common.close': '关闭',
     'common.delete': '删除',
+    'astryx.tokenRemove': '移除 {label}',
     'common.add': '添加',
     'common.confirm': '确定吗？',
     'common.version': '版本',

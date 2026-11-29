@@ -5,6 +5,7 @@ export const ja = {
     'common.cancel': 'キャンセル',
     'common.close': '閉じる',
     'common.delete': '削除',
+    'astryx.tokenRemove': '{label} を削除',
     'common.add': '追加',
     'common.confirm': 'よろしいですか？',
     'common.version': 'バージョン',

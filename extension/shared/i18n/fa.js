@@ -5,6 +5,7 @@ export const fa = {
     'common.cancel': 'انصراف',
     'common.close': 'بستن',
     'common.delete': 'حذف',
+    'astryx.tokenRemove': 'حذف {label}',
     'common.add': 'افزودن',
     'common.confirm': 'مطمئنید؟',
     'common.version': 'نسخه',
