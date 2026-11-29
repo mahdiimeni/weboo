@@ -372,6 +372,62 @@ describe("قرارداد انتخاب — جوهرِ اصلی، نه آمبر (v
   });
 });
 
+/* ---------- focus semantics — primary-ink, not amber (v0.25.2 phase B) ----------
+   The focus affordance family (rings, focus borders) resolves --primary, the
+   same ink as selection and primary actions — keyboard focus reads as one
+   ink everywhere. Amber keeps only its non-focus roles (brand tile, the
+   ink-line lead, non-selection hovers). The destructive context stays
+   deliberate: .danger-confirm input:focus keeps its danger border (a red
+   field must not read as safe-to-proceed the moment it is focused). */
+describe("قرارداد فوکوس — جوهرِ اصلی، نه آمبر (v0.25.2)", () => {
+  const FOCUS_RULES = [
+    ".search-box:focus-within",               /* field */
+    ".lang-select:focus",                     /* field — the native select */
+    ".host-add input:focus",                  /* field */
+    ".switch input:focus-visible ~ .track",   /* drawer control */
+    ".seg-item:has(input:focus-visible)",     /* drawer control */
+    ".cdot:focus-visible",                    /* drawer control */
+    ".dir-sec-head:focus-visible",            /* drawer control */
+  ];
+
+  test("dashboard: the global ring + field/drawer focus declare --primary", () => {
+    const css = readFile(ext("dashboard", "dashboard.css"));
+    /* the button/anything representative: the one global ring */
+    const globalAt = css.indexOf("\n:focus-visible {");
+    expect(globalAt).toBeGreaterThan(-1);
+    const globalBody = css.slice(css.indexOf("{", globalAt), css.indexOf("}", globalAt));
+    expect(globalBody).toContain("var(--primary)");
+    expect(globalBody).not.toContain("var(--accent");
+    for (const rule of FOCUS_RULES) {
+      const at = css.indexOf(rule);
+      expect(at).toBeGreaterThan(-1);
+      const body = css.slice(css.indexOf("{", at), css.indexOf("}", at));
+      expect(body).toContain("var(--primary)");
+      expect(body).not.toContain("var(--accent");
+    }
+  });
+
+  test("popup: the whole focus family is ink", () => {
+    const css = readFile(ext("popup", "popup.css"));
+    for (const rule of [".btn:focus-visible", ".icon-btn:focus-visible", ".switch:focus-visible", ".hl-item:focus-visible"]) {
+      const at = css.indexOf(rule);
+      expect(at).toBeGreaterThan(-1);
+      const body = css.slice(css.indexOf("{", at), css.indexOf("}", at));
+      expect(body).toContain("var(--primary)");
+      expect(body).not.toContain("var(--accent");
+    }
+  });
+
+  test("dashboard: the destructive field keeps its danger focus (deliberate)", () => {
+    const css = readFile(ext("dashboard", "dashboard.css"));
+    const at = css.indexOf(".danger-confirm input:focus");
+    expect(at).toBeGreaterThan(-1);
+    const body = css.slice(css.indexOf("{", at), css.indexOf("}", at));
+    expect(body).toContain("var(--danger)");
+    expect(body).not.toContain("var(--accent");
+  });
+});
+
 describe("قرارداد کنتراست پالت روشن — کف‌های تفکیک عناصر (v1.2.2)", () => {
   /* floors chosen per the adjacency separation threshold (~10%) and WCAG AA
      text; the previous (v1.2.1) values all fail — reverting to them turns the test red. */

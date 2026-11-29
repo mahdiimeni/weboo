@@ -52,10 +52,26 @@ Weboo. The bridge resolves it for every Astryx control automatically
 segmented sort control, the color-dot active ring, the checked switch tracks
 with their inverted knobs — pinned by the «قرارداد انتخاب» tests in
 `tests/unit/uitheme.test.ts`). Amber keeps only its sanctioned roles: the
-brand tile, the ink-line lead marker, non-selection hovers, and the
-focus-affordance family (focus ≠ selection). The six highlight marker hues
-are CONTENT, not selection — they are never bridged and never carry
-selection state.
+brand tile, the ink-line lead marker, and non-selection hovers. The six
+highlight marker hues are CONTENT, not selection — they are never bridged
+and never carry selection state.
+
+## Focus semantics (phase B, 2026-11-29)
+
+Focus is **primary-ink everywhere**, parallel to selection: the bridge makes
+every Astryx control's focus ring resolve `--primary` by construction (the
+ring rides the same accent family), and the hand-rolled focus affordances in
+`dashboard.css`/`popup.css` declare `--primary` directly — the global
+`:focus-visible` ring, the search-box `:focus-within` border, the drawer
+controls' rings (switch track, segmented items, color dots, section heads),
+the language select's and host-add field's focus borders, the item peek
+ring, and the popup's whole focus family (button, icon button, switch,
+highlight items) — pinned by the «قرارداد فوکوس» tests in
+`tests/unit/uitheme.test.ts`. The one deliberate exception is
+`.danger-confirm input:focus`, which keeps its **danger** border: a red
+destructive field must not read as safe-to-proceed the moment it is
+focused. The input's own `.radio-txt input:focus` border has been primary
+since the 2c migration.
 
 ## Status family mapping
 

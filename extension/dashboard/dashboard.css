@@ -169,7 +169,7 @@ body {
 ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* ---------- Sticky header ---------- */
 .topbar {
@@ -314,7 +314,7 @@ body {
   background: var(--card);
   transition: border-color var(--motion) var(--motion-ease);
 }
-.search-box:focus-within { border-color: var(--accent); }
+.search-box:focus-within { border-color: var(--primary); }
 .search-ic { color: var(--muted); flex: none; }
 .search-box input {
   flex: 1; min-width: 0;
@@ -406,7 +406,7 @@ body {
 .switch input:checked ~ .track .knob { inset-inline-start: calc(100% - 21px); }
 /* the knob inverts on the ink track (light: paper knob on ink; dark: ink knob on paper) */
 .switch input:checked ~ .track .knob { background: var(--primary-foreground); }
-.switch input:focus-visible ~ .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+.switch input:focus-visible ~ .track { outline: 2px solid var(--primary); outline-offset: 2px; }
 .switch-lbl { font-size: 13px; font-weight: 500; }
 
 /* ---------- Sort segmented control (v0.21.2 redesign) ----------
@@ -425,7 +425,7 @@ body {
 .seg-item input { position: absolute; opacity: 0; pointer-events: none; }
 .seg-item:hover { color: var(--text); }
 .seg-item.active { background: color-mix(in srgb, var(--primary) 8%, var(--card)); color: var(--primary); }
-.seg-item:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.seg-item:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 1px; }
 /* the drawer's language dropdown (v0.20.0) — the same palette on the
    40px control height */
 .lang-select {
@@ -435,7 +435,7 @@ body {
   font: inherit; font-size: 13px; line-height: 1.5;
   padding: 0 12px; cursor: pointer;
 }
-.lang-select:focus { outline: none; border-color: var(--accent); }
+.lang-select:focus { outline: none; border-color: var(--primary); }
 
 /* ---------- Main list ---------- */
 .list-wrap { min-height: 200px; }
@@ -466,7 +466,7 @@ body {
   transition: background var(--motion) var(--motion-ease);
 }
 .dir-sec-head:hover { background: var(--hover); }
-.dir-sec-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dir-sec-head:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .dir-sec-head::after {
   content: "";
   flex: 1;
@@ -718,7 +718,7 @@ body {
   background: var(--hover);
 }
 .item-text.peek:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 /* ---------- Notes — v0.25: the margin-note ----------
@@ -892,7 +892,7 @@ body {
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14); /* definition for the light dots on both themes */
 }
 .cdot:hover { border-color: var(--line); transform: translateY(-1px); }
-.cdot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cdot:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .cdot.active {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
@@ -920,7 +920,7 @@ body {
   font: inherit; font-size: 13px; line-height: 1.5;
   direction: ltr; text-align: left;
 }
-.host-add input:focus { outline: none; border-color: var(--accent); }
+.host-add input:focus { outline: none; border-color: var(--primary); }
 .host-add input::placeholder { direction: rtl; text-align: right; }
 /* English UI (v0.14.2): the localized placeholder follows the document direction */
 html[dir="ltr"] .host-add input::placeholder { direction: ltr; text-align: left; }

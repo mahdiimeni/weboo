@@ -26,6 +26,11 @@
    rules in dashboard.css/popup.css declare --primary directly (pinned by
    uitheme.test.ts). There is no amber selection anywhere in Weboo; the six
    highlight marker hues are content and are never bridged.
+   FOCUS (phase B): the same holds for focus — Astryx focus rings resolve
+   --primary through this mapping, and the hand-rolled focus affordances
+   declare --primary directly (the one exception: .danger-confirm input:focus
+   keeps its danger border — a destructive field must not read as
+   safe-to-proceed when focused).
 
    Theme switching: because the bridge re-exports Weboo's theme-scoped vars,
    an Astryx component follows light/dark + the user's language automatically.
